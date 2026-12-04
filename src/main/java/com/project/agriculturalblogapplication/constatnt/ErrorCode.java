@@ -152,4 +152,8 @@ public final class ErrorCode {
     public static final String ERROR_INVALID_PARAMETER_VALUE = "Invalid value for '%s'.";
     public static final String ERROR_INVALID_PARAMETER_CHOICE = "Invalid value for '%s'. Use one of: %s.";
     public static final String ERROR_MISSING_PARAMETER = "Missing required parameter '%s'.";
+    public static final String ERROR_GROW_GUIDE_NOT_FOUND = "Grow guide not found.";
+    public static final String ERROR_GROW_PLAN_NOT_FOUND = "Grow plan not found.";
+    public static final String ERROR_GROW_STEP_NOT_FOUND = "Grow guide step not found.";
+    public static final String ERROR_GROW_PLAN_REQUEST_REUSED = "This save request already belongs to a different plan.";
 }

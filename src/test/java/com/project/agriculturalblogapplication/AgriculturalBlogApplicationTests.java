@@ -12,6 +12,7 @@ import com.project.agriculturalblogapplication.entities.User;
 import com.project.agriculturalblogapplication.enums.AscOrDescType;
 import com.project.agriculturalblogapplication.enums.ReputationReason;
 import com.project.agriculturalblogapplication.exceptionHandler.ApplicationException;
+import com.project.agriculturalblogapplication.guides.GrowGuideModels.SavePlan;
 import com.project.agriculturalblogapplication.model.AgriInfo;
 import com.project.agriculturalblogapplication.model.response.ExpertSummaryResponse;
 import com.project.agriculturalblogapplication.model.response.QuestionResponse;
@@ -21,6 +22,7 @@ import com.project.agriculturalblogapplication.security.service.CustomUserDetail
 import com.project.agriculturalblogapplication.service.AiService;
 import com.project.agriculturalblogapplication.service.AuthorProfileService;
 import com.project.agriculturalblogapplication.service.FollowService;
+import com.project.agriculturalblogapplication.service.GrowGuideService;
 import com.project.agriculturalblogapplication.service.QuestionService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -61,6 +64,9 @@ class AgriculturalBlogApplicationTests {
 
     @Autowired
     private AuthorProfileService profiles;
+
+    @Autowired
+    private GrowGuideService growGuides;
 
     @Test
     void contextLoads() {
@@ -167,6 +173,29 @@ class AgriculturalBlogApplicationTests {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    @Test
+    @Transactional
+    void catalogIsSeededAndPlanRetriesAndProgressStayScopedToTheOwner() {
+        var catalog = growGuides.guides(null, PageRequest.of(0, 20));
+        assertTrue(catalog.map(guide -> guide.slug()).toSet().containsAll(Set.of("chilli", "marigold", "pink-guava")));
+        long owner = user("Guide owner").getId();
+        long anotherReader = user("Other guide reader").getId();
+        entities.flush();
+
+        var guide = growGuides.guide("chilli");
+        var request = new SavePlan("chilli", guide.version(), UUID.randomUUID(), "My chilli");
+        var plan = growGuides.save(owner, request);
+
+        assertEquals(plan.id(), growGuides.save(owner, request).id());
+        assertEquals(List.of(1), growGuides.complete(owner, plan.id(), 1, true).completedSteps());
+        assertTrue(growGuides.plans(anotherReader, PageRequest.of(0, 20)).isEmpty());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApplicationException.class,
+                () -> growGuides.complete(anotherReader, plan.id(), 1, false)).getHttpStatus());
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ApplicationException.class,
+                () -> growGuides.save(owner, new SavePlan("chilli", guide.version(), request.requestKey(), "Another plant"))).getHttpStatus());
+        assertEquals(List.of(1), growGuides.plan(owner, plan.id()).completedSteps());
     }
 
     private void expert(User user, Category category, int points) {

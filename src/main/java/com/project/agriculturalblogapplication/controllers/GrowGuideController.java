@@ -1,0 +1,91 @@
+package com.project.agriculturalblogapplication.controllers;
+
+import com.project.agriculturalblogapplication.config.CommonApiResponses;
+import com.project.agriculturalblogapplication.model.response.HttpResponse;
+import com.project.agriculturalblogapplication.security.service.AuthorizationService;
+import com.project.agriculturalblogapplication.service.GrowGuideService;
+import com.project.agriculturalblogapplication.util.CommonUtils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_LANGUAGE_CODE;
+import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_PAGE_NO;
+import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_PAGE_SIZE;
+import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
+
+@RestController
+@RequestMapping("/api")
+@Tag(name = "Grow guides")
+@CommonApiResponses
+@RequiredArgsConstructor
+public class GrowGuideController {
+
+    private final GrowGuideService guides;
+    private final AuthorizationService authorization;
+
+    @GetMapping("/grow-guides")
+    @Operation(operationId = "listGrowGuides", summary = "List published growing guides", description = "Payload is a page of GuideSummary.")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GuideSummary.class)))
+    public ResponseEntity<HttpResponse> guides(@RequestParam(required = false) Category category,
+                                               @RequestParam(defaultValue = DEFAULT_PAGE_NO) int pageNo,
+                                               @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
+        return HttpResponse.getResponseEntity(true, "Grow guides loaded.",
+                guides.guides(category, CommonUtils.clampedPageable(pageNo, pageSize, Sort.unsorted())));
+    }
+
+    @GetMapping("/grow-guides/{slug}")
+    @Operation(operationId = "getGrowGuide", summary = "Read the latest published revision of a growing guide")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GuideDetail.class)))
+    public ResponseEntity<HttpResponse> guide(@PathVariable String slug) {
+        return HttpResponse.getResponseEntity(true, "Grow guide loaded.", guides.guide(slug));
+    }
+
+    @GetMapping("/me/plans")
+    @Operation(operationId = "listGrowPlans", summary = "List your growing plans", description = "Payload is a page of PlanSummary.",
+            security = @SecurityRequirement(name = "jwtToken"))
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanSummary.class)))
+    public ResponseEntity<HttpResponse> plans(@RequestParam(defaultValue = DEFAULT_PAGE_NO) int pageNo,
+                                              @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
+                                              @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
+        return HttpResponse.getResponseEntity(true, "Plans loaded.",
+                guides.plans(authorization.currentUserId(lang),
+                        CommonUtils.clampedPageable(pageNo, pageSize, Sort.unsorted())));
+    }
+
+    @PostMapping("/me/plans")
+    @Operation(operationId = "saveGrowPlan", summary = "Save a published guide revision as a new plan",
+            security = @SecurityRequirement(name = "jwtToken"))
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
+    public ResponseEntity<HttpResponse> save(@Valid @RequestBody SavePlan request,
+                                             @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
+        return HttpResponse.getResponseEntity(true, "Plan saved.", guides.save(authorization.currentUserId(lang), request));
+    }
+
+    @GetMapping("/me/plans/{id}")
+    @Operation(operationId = "getGrowPlan", summary = "Read one of your plans", security = @SecurityRequirement(name = "jwtToken"))
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
+    public ResponseEntity<HttpResponse> plan(@PathVariable long id,
+                                             @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
+        return HttpResponse.getResponseEntity(true, "Plan loaded.", guides.plan(authorization.currentUserId(lang), id));
+    }
+
+    @PutMapping("/me/plans/{id}/steps/{step}")
+    @Operation(operationId = "setGrowPlanStep", summary = "Set completion for a one-based step in your plan",
+            security = @SecurityRequirement(name = "jwtToken"))
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
+    public ResponseEntity<HttpResponse> complete(@PathVariable long id, @PathVariable int step,
+                                                 @Valid @RequestBody UpdateStep request,
+                                                 @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
+        return HttpResponse.getResponseEntity(true, "Progress saved.",
+                guides.complete(authorization.currentUserId(lang), id, step, request.completed()));
+    }
+}

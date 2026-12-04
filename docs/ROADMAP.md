@@ -16,6 +16,15 @@ gets split here first.
 
 ---
 
+## Grow Guides
+
+| Step | Status |
+|---|---|
+| Publish a data-driven guide catalog with plant-specific conditions and steps | Implemented |
+| Save private versioned plans and persist checklist progress | Implemented |
+
+---
+
 ## Live application follow-up (2026-11-18)
 
 | Step | Status |

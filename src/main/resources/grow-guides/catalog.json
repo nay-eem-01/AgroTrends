@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "pink-guava",
+    "version": 1,
+    "title": "Pink guava",
+    "category": "FRUIT",
+    "summary": "Grow a compact guava tree in a large pot on a sunny terrace.",
+    "content": {
+      "overview": "A grafted pink guava sapling gives a small-space grower a more predictable tree than a seedling. Choose a compact variety from a local nursery and leave room around the canopy for airflow.",
+      "sunlight": "At least 6 hours of direct sun",
+      "container": "A sturdy, well-drained 45–60 litre pot as the tree grows",
+      "watering": "Water deeply when the top few centimetres of mix feel dry",
+      "season": "Plant during a mild spell and shelter the pot from heavy monsoon rain",
+      "steps": [
+        {"title": "Choose a healthy sapling", "body": "Look for a compact grafted plant with healthy leaves and no damage around the graft."},
+        {"title": "Prepare a draining pot", "body": "Use a pot with open drainage holes and a free-draining container mix. Check where the runoff will go and whether the terrace can support the full, wet pot."},
+        {"title": "Plant at the original depth", "body": "Keep the top of the root ball level with the mix and the graft above it. Water thoroughly after planting."},
+        {"title": "Set a watering routine", "body": "Check the mix before watering and empty standing water. Move a newly planted tree out of harsh afternoon heat while it settles."},
+        {"title": "Check fruit for ripeness", "body": "Look for a lighter skin colour and a slight give. Pick fruit gently and record when your tree first produced ripe fruit."}
+      ]
+    }
+  },
+  {
+    "slug": "chilli",
+    "version": 1,
+    "title": "Chilli",
+    "category": "VEGETABLE",
+    "summary": "Raise a chilli plant in a pot and pick peppers as they mature.",
+    "content": {
+      "overview": "A compact chilli variety works well in a sunny balcony pot. Good drainage and steady watering help through hot spells and rainy weeks.",
+      "sunlight": "6–8 hours of direct sun",
+      "container": "One plant in a 12–20 litre pot with drainage holes",
+      "watering": "Keep the mix evenly moist and let excess water drain",
+      "season": "Start in warm weather and protect young plants from heavy rain",
+      "steps": [
+        {"title": "Start with a strong seedling", "body": "Pick a short, sturdy seedling with several true leaves. Acclimatise it to outdoor sun over several days."},
+        {"title": "Transplant one plant per pot", "body": "Fill a pot with loose container mix. Set the seedling at its existing soil level and water it in."},
+        {"title": "Check moisture and support the stems", "body": "Check the soil on hot days. Add a small stake if the stems bend under the weight of peppers."},
+        {"title": "Harvest with clean scissors", "body": "Snip full-sized chillies for a green harvest or let them develop their mature colour on the plant."}
+      ]
+    }
+  },
+  {
+    "slug": "marigold",
+    "version": 1,
+    "title": "Marigold",
+    "category": "FLOWER",
+    "summary": "Grow a sunny pot of marigolds for a balcony or doorstep.",
+    "content": {
+      "overview": "A dwarf French marigold fits into a small pot and flowers well in bright sun. Leave space between plants so foliage can dry after rain.",
+      "sunlight": "At least 6 hours of direct sun",
+      "container": "A 20–25 cm wide pot for one dwarf plant",
+      "watering": "Water at soil level when the surface starts to dry",
+      "season": "Start during a mild, drier spell and shelter seedlings from downpours",
+      "steps": [
+        {"title": "Sow seeds in a small tray", "body": "Cover the seeds lightly with fine potting mix and keep it moist while they germinate."},
+        {"title": "Move a seedling to a sunny pot", "body": "Once it has several true leaves, transplant one seedling into a container with open drainage holes."},
+        {"title": "Remove spent flowers", "body": "Snip faded blooms above a healthy set of leaves to encourage more flowers."}
+      ]
+    }
+  }
+]

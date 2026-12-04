@@ -60,6 +60,8 @@ public class SecurityConstants {
             "/api/users/*/impact",
             "/api/experts",
             "/api/stats/public",
+            "/api/grow-guides",
+            "/api/grow-guides/*",
             "/actuator/health",
             "/share/questions/*",
             "/share/stories/*",

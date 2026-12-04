@@ -5,6 +5,13 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-04 — Grow Guides and private plans
+
+- Added a published guide catalog, revision-pinned plans and idempotent checklist progress in PostgreSQL. Each plan belongs to its signed-in owner.
+- To add a plant, add an entry to [catalog.json](../src/main/resources/grow-guides/catalog.json) with a unique slug, category, growing conditions and ordered checklist, then rebuild and restart the API. To update a published guide, add a new entry with the same slug and a higher version. Existing plans keep the version they saved.
+
+---
+
 ## 2026-11-25 — Expert recommendations
 
 - Added an authenticated list of up to three verified experts ranked by reputation earned in topics the reader follows.
