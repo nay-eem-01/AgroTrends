@@ -1,10 +1,10 @@
 package com.project.agriculturalblogapplication.service;
 
+import com.project.agriculturalblogapplication.repositories.ImageReferenceRepository;
 import com.project.agriculturalblogapplication.storage.ImageStorage;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -13,8 +13,8 @@ import static org.mockito.Mockito.*;
 class ImageCleanupTest {
     private final ImageStorage storage = mock(ImageStorage.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
-    private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
-    private final ImageCleanup cleanup = new ImageCleanup(storage, events, jdbc);
+    private final ImageReferenceRepository references = mock(ImageReferenceRepository.class);
+    private final ImageCleanup cleanup = new ImageCleanup(storage, events, references);
     private final String url = "https://images.example.com/abc.png";
 
     @Test
@@ -30,7 +30,7 @@ class ImageCleanupTest {
     @Test
     void deletesAnUnreferencedObjectAfterCommit() {
         when(storage.isStored(url)).thenReturn(true);
-        when(jdbc.queryForObject(anyString(), eq(Boolean.class), eq(url))).thenReturn(false);
+        when(references.isReferenced(url)).thenReturn(false);
         cleanup.afterCommit(new ImageCleanup.DetachedImages(Set.of(url)));
         verify(storage).delete(url);
     }
@@ -38,7 +38,7 @@ class ImageCleanupTest {
     @Test
     void preservesSharedImagesAndIgnoresExternalUrls() {
         when(storage.isStored(url)).thenReturn(true);
-        when(jdbc.queryForObject(anyString(), eq(Boolean.class), eq(url))).thenReturn(true);
+        when(references.isReferenced(url)).thenReturn(true);
         cleanup.afterCommit(new ImageCleanup.DetachedImages(Set.of(url, "https://external.example/file.png")));
         verify(storage, never()).delete(any());
     }
@@ -46,7 +46,7 @@ class ImageCleanupTest {
     @Test
     void databaseFailureNeverDeletesTheObjectOrFailsAnAlreadySavedEdit() {
         when(storage.isStored(url)).thenReturn(true);
-        when(jdbc.queryForObject(anyString(), eq(Boolean.class), eq(url))).thenThrow(new IllegalStateException("offline"));
+        when(references.isReferenced(url)).thenThrow(new IllegalStateException("offline"));
         assertDoesNotThrow(() -> cleanup.afterCommit(new ImageCleanup.DetachedImages(Set.of(url))));
         verify(storage, never()).delete(any());
     }
