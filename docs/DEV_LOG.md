@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Session entity
+
+- Moved UserSession into the standard entities package. Its table, fields and session checks are unchanged.
+
+---
+
 ## 2026-12-05 — Image reference queries
 
 - Moved image reference checks and reply lookups into a Spring Data repository. Cleanup still happens after commit and preserves every object with a live reference.
