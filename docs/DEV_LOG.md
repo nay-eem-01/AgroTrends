@@ -5,10 +5,18 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Grow Guides Phase 1
+
+- Added search by published guide title and aliases, a Guides-only versioned PostgreSQL schema, and permissioned draft, publish, unpublish and withdraw operations.
+- Existing checklist progress is migrated to stable step IDs. Guest import saves the selected revision and progress once per account.
+- The web client must ship with the Phase 1 API because guide list filters, detail DTOs and step IDs changed. See [migration and release checks](GROW_GUIDES_MIGRATION.md).
+
+---
+
 ## 2026-12-04 — Grow Guides and private plans
 
 - Added a published guide catalog, revision-pinned plans and idempotent checklist progress in PostgreSQL. Each plan belongs to its signed-in owner.
-- To add a plant, add an entry to [catalog.json](../src/main/resources/grow-guides/catalog.json) with a unique slug, category, growing conditions and ordered checklist, then rebuild and restart the API. To update a published guide, add a new entry with the same slug and a higher version. Existing plans keep the version they saved.
+- The initial catalog used `grow-guides/catalog.json` to define each plant’s slug, category, growing conditions and ordered checklist. Adding a guide or version required rebuilding and restarting the API. Existing plans kept the version they saved.
 
 ---
 

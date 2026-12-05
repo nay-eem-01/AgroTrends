@@ -1,20 +1,21 @@
 package com.project.agriculturalblogapplication.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.agriculturalblogapplication.exceptionHandler.ApplicationException;
+import com.project.agriculturalblogapplication.repositories.GrowGuideRepository;
+import com.project.agriculturalblogapplication.repositories.GrowGuideRepository.EditorialGuide;
+import com.project.agriculturalblogapplication.repositories.GrowGuideRepository.Revision;
+import com.project.agriculturalblogapplication.repositories.GrowGuideRepository.SavedPlan;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import static com.project.agriculturalblogapplication.constatnt.ErrorCode.*;
 import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
@@ -24,122 +25,196 @@ import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
 @Transactional(readOnly = true)
 public class GrowGuideService {
 
-    private final JdbcClient jdbc;
-    private final ObjectMapper json;
+    private final GrowGuideRepository repository;
 
-    public Page<GuideSummary> guides(Category category, Pageable page) {
-        String where = category == null ? "" : " WHERE category = :category";
-        var rows = jdbc.sql("""
-                SELECT slug, title, category, summary FROM published_grow_guides
-                """ + where + " ORDER BY lower(title), slug LIMIT :size OFFSET :offset");
-        var count = jdbc.sql("SELECT count(*) FROM published_grow_guides" + where);
-        if (category != null) {
-            rows.param("category", category.name());
-            count.param("category", category.name());
-        }
-        var guides = rows.param("size", page.getPageSize()).param("offset", page.getOffset())
-                .query((rs, index) -> guideSummary(rs)).list();
-        return PageableExecutionUtils.getPage(guides, page, () -> count.query(Long.class).single());
+    public Page<GuideSummary> guides(Kind kind, GuideGroup group, Setup setup, String query, Pageable page) {
+        return repository.publicGuides(kind, group, setup, normalize(query), page);
+    }
+
+    public List<GroupSummary> groups() {
+        return repository.publicGroups();
     }
 
     public GuideDetail guide(String slug) {
-        return jdbc.sql("SELECT * FROM published_grow_guides WHERE slug = :slug")
-                .param("slug", slug)
-                .query((rs, index) -> guideDetail(rs)).optional()
-                .orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_GUIDE_NOT_FOUND));
+        return detail(repository.publicRevision(slug).orElseThrow(GrowGuideService::guideNotFound));
+    }
+
+    public boolean available(String slug, long revisionId) {
+        return repository.available(slug, revisionId);
     }
 
     public Page<PlanSummary> plans(long owner, Pageable page) {
-        var plans = jdbc.sql("""
-                SELECT p.id, p.name, g.title,
-                       jsonb_array_length(g.content->'steps') AS step_count,
-                       (SELECT count(*) FROM grow_plan_progress s WHERE s.plan_id = p.id) AS completed_count
-                FROM grow_plans p JOIN grow_guide_revisions g ON g.id = p.revision_id
-                WHERE p.owner_id = :owner
-                ORDER BY p.id DESC LIMIT :size OFFSET :offset
-                """)
-                .param("owner", owner).param("size", page.getPageSize()).param("offset", page.getOffset())
-                .query((rs, index) -> new PlanSummary(rs.getLong("id"), rs.getString("name"),
-                        rs.getString("title"), rs.getInt("completed_count"), rs.getInt("step_count")))
-                .list();
-        return PageableExecutionUtils.getPage(plans, page, () ->
-                jdbc.sql("SELECT count(*) FROM grow_plans WHERE owner_id = :owner")
-                        .param("owner", owner).query(Long.class).single());
+        return repository.plans(owner, page);
     }
 
     public PlanDetail plan(long owner, long planId) {
-        var plan = jdbc.sql("""
-                SELECT p.name, g.* FROM grow_plans p JOIN grow_guide_revisions g ON g.id = p.revision_id
-                WHERE p.owner_id = :owner AND p.id = :plan
-                """)
-                .param("owner", owner).param("plan", planId)
-                .query((rs, index) -> new PlanDetail(planId, rs.getString("name"), guideDetail(rs), List.of()))
-                .optional().orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_PLAN_NOT_FOUND));
-        var steps = jdbc.sql("SELECT step_number FROM grow_plan_progress WHERE plan_id = :plan ORDER BY step_number")
-                .param("plan", planId).query(Integer.class).list();
-        return new PlanDetail(plan.id(), plan.name(), plan.guide(), steps);
+        return planDetail(ownedPlan(owner, planId, false));
     }
 
     @Transactional
     public PlanDetail save(long owner, SavePlan request) {
-        var revision = jdbc.sql("""
-                SELECT id, title FROM grow_guide_revisions
-                WHERE slug = :slug AND version = :version AND published_at IS NOT NULL
-                """)
-                .param("slug", request.slug()).param("version", request.version())
-                .query((rs, index) -> new PublishedRevision(rs.getLong("id"), rs.getString("title")))
-                .optional().orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_GUIDE_NOT_FOUND));
-        String name = request.name() == null ? "" : request.name().strip();
-        long id = jdbc.sql("""
-                INSERT INTO grow_plans (owner_id, revision_id, request_key, name)
-                VALUES (:owner, :revision, :key, :name)
-                ON CONFLICT (owner_id, request_key) DO UPDATE SET request_key = EXCLUDED.request_key
-                WHERE grow_plans.revision_id = EXCLUDED.revision_id AND grow_plans.name = EXCLUDED.name
-                RETURNING id
-                """)
-                .param("owner", owner).param("revision", revision.id()).param("key", request.requestKey())
-                .param("name", name.isEmpty() ? revision.title() : name)
-                .query(Long.class).optional()
-                .orElseThrow(() -> new ApplicationException(HttpStatus.CONFLICT, ERROR_GROW_PLAN_REQUEST_REUSED));
-        return plan(owner, id);
+        var revision = repository.lockAvailableRevision(request.slug(), request.version())
+                .orElseThrow(GrowGuideService::guideNotFound);
+        String name = request.name() == null || request.name().isBlank() ? revision.fields().title() : request.name().strip();
+        var inserted = repository.insertPlan(owner, revision.id(), request.requestKey(), name, null);
+        if (inserted.isPresent()) {
+            return new PlanDetail(inserted.get(), name, detail(revision), List.of());
+        }
+        var existing = repository.plan(owner, request.requestKey()).orElseThrow();
+        if (existing.importedSteps() != null || existing.revisionId() != revision.id() || !existing.name().equals(name)) {
+            throw requestConflict();
+        }
+        return planDetail(existing);
     }
 
     @Transactional
-    public PlanDetail complete(long owner, long planId, int step, boolean completed) {
-        int stepCount = jdbc.sql("""
-                SELECT jsonb_array_length(g.content->'steps')
-                FROM grow_plans p JOIN grow_guide_revisions g ON g.id = p.revision_id
-                WHERE p.owner_id = :owner AND p.id = :plan
-                FOR UPDATE OF p
-                """)
-                .param("owner", owner).param("plan", planId)
-                .query(Integer.class).optional().orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_PLAN_NOT_FOUND));
-        if (step < 1 || step > stepCount) {
+    public ImportResult importPlan(long owner, ImportPlan request) {
+        var existing = repository.plan(owner, request.guestPlanId());
+        if (existing.isPresent()) {
+            return imported(existing.get(), request);
+        }
+        var revision = repository.lockAvailableRevision(request.guideId(), request.revisionId())
+                .orElseThrow(GrowGuideService::guideNotFound);
+        validateSteps(repository.steps(revision.id()), request.completedStepIds());
+        var inserted = repository.insertPlan(owner, revision.id(), request.guestPlanId(), revision.fields().title(),
+                request.completedStepIds().stream().sorted().toList());
+        if (inserted.isEmpty()) {
+            return imported(repository.plan(owner, request.guestPlanId()).orElseThrow(), request);
+        }
+        for (long step : request.completedStepIds()) {
+            repository.setComplete(inserted.get(), revision.id(), step, true);
+        }
+        return new ImportResult(inserted.get());
+    }
+
+    @Transactional
+    public PlanDetail complete(long owner, long planId, long step, boolean completed) {
+        SavedPlan plan = ownedPlan(owner, planId, true);
+        GuideDetail guide = detail(planRevision(plan, true));
+        validateSteps(guide.steps(), Set.of(step));
+        repository.setComplete(planId, guide.revisionId(), step, completed);
+        return new PlanDetail(plan.id(), plan.name(), guide, repository.completed(planId));
+    }
+
+    public Page<StaffGuideSummary> staffGuides(Pageable page) {
+        return repository.staffGuides(page);
+    }
+
+    public StaffGuide staffGuide(long id) {
+        return staffDetail(editorialGuide(id, false));
+    }
+
+    public GuideDraft editRevision(long id, long revisionId) {
+        var revision = repository.revision(revisionId).filter(item -> item.guideId() == id)
+                .orElseThrow(GrowGuideService::guideNotFound);
+        var steps = repository.steps(revisionId).stream().map(step -> new StepInput(step.title(), step.body())).toList();
+        return new GuideDraft(revision.fields(), steps);
+    }
+
+    @Transactional
+    public StaffGuide createDraft(CreateGuide request) {
+        validateDraft(request.draft());
+        long id = repository.createDraft(request.slug(), request.draft()).orElseThrow(() ->
+                new ApplicationException(HttpStatus.CONFLICT, "A guide already uses this public link."));
+        return staffGuide(id);
+    }
+
+    @Transactional
+    public StaffGuide saveDraft(long id, GuideDraft draft) {
+        editorialGuide(id, true);
+        validateDraft(draft);
+        repository.saveDraft(id, draft);
+        return staffGuide(id);
+    }
+
+    @Transactional
+    public StaffGuide publish(long id, long draftVersion) {
+        var guide = editorialGuide(id, true);
+        if (guide.draft() == null) {
+            throw new ApplicationException(HttpStatus.CONFLICT, "Save a draft before publishing.");
+        }
+        if (guide.draftVersion() != draftVersion) {
+            throw new ApplicationException(HttpStatus.CONFLICT, "The draft changed. Reload it before publishing.");
+        }
+        var fields = guide.draft().fields();
+        repository.publish(id, guide.draft(), normalize(String.join(" ", fields.title(), guide.slug(),
+                fields.summary(), String.join(" ", fields.aliases()))));
+        return staffGuide(id);
+    }
+
+    @Transactional
+    public StaffGuide unpublish(long id) {
+        editorialGuide(id, true);
+        repository.unpublish(id);
+        return staffGuide(id);
+    }
+
+    @Transactional
+    public StaffGuide withdraw(long id, long revisionId) {
+        editorialGuide(id, true);
+        if (!repository.withdraw(id, revisionId)) throw guideNotFound();
+        return staffGuide(id);
+    }
+
+    private GuideDetail detail(Revision revision) {
+        return new GuideDetail(GrowGuideRepository.summary(revision.guideId(), revision.slug(), revision.fields()),
+                revision.id(), revision.version(), revision.fields(), repository.steps(revision.id()));
+    }
+
+    private PlanDetail planDetail(SavedPlan plan) {
+        return new PlanDetail(plan.id(), plan.name(), detail(planRevision(plan, false)), repository.completed(plan.id()));
+    }
+
+    private Revision planRevision(SavedPlan plan, boolean lock) {
+        return repository.revision(plan.revisionId(), lock).filter(revision -> !revision.withdrawn())
+                .orElseThrow(() -> new ApplicationException(HttpStatus.GONE, "This guide revision was withdrawn."));
+    }
+
+    private SavedPlan ownedPlan(long owner, long id, boolean lock) {
+        return repository.plan(owner, id, lock)
+                .orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_PLAN_NOT_FOUND));
+    }
+
+    private ImportResult imported(SavedPlan existing, ImportPlan request) {
+        if (existing.importedSteps() == null || existing.revisionId() != request.revisionId()
+                || !existing.importedSteps().equals(request.completedStepIds().stream().sorted().toList())
+                || repository.revision(existing.revisionId()).orElseThrow().guideId() != request.guideId()) {
+            throw requestConflict();
+        }
+        return new ImportResult(existing.id());
+    }
+
+    private EditorialGuide editorialGuide(long id, boolean lock) {
+        return repository.staffGuide(id, lock).orElseThrow(GrowGuideService::guideNotFound);
+    }
+
+    private StaffGuide staffDetail(EditorialGuide guide) {
+        return new StaffGuide(guide.id(), guide.slug(), guide.publishedRevisionId(), guide.draftVersion(), guide.draft(),
+                repository.staffRevisions(guide.id()));
+    }
+
+    private static void validateSteps(List<GuideStep> steps, Set<Long> selected) {
+        if (!steps.stream().map(GuideStep::id).toList().containsAll(selected)) {
             throw new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_STEP_NOT_FOUND);
         }
-        String sql = completed
-                ? """
-                INSERT INTO grow_plan_progress (plan_id, step_number) VALUES (:plan, :step)
-                ON CONFLICT (plan_id, step_number) DO NOTHING
-                """
-                : "DELETE FROM grow_plan_progress WHERE plan_id = :plan AND step_number = :step";
-        jdbc.sql(sql).param("plan", planId).param("step", step).update();
-        return plan(owner, planId);
     }
 
-    private GuideSummary guideSummary(ResultSet rs) throws SQLException {
-        return new GuideSummary(rs.getString("slug"), rs.getString("title"),
-                Category.valueOf(rs.getString("category")), rs.getString("summary"));
-    }
-
-    private GuideDetail guideDetail(ResultSet rs) throws SQLException {
-        try {
-            return new GuideDetail(guideSummary(rs), rs.getInt("version"),
-                    json.readValue(rs.getString("content"), GuideContent.class));
-        } catch (JsonProcessingException ex) {
-            throw new IllegalStateException("Invalid grow guide content", ex);
+    private static void validateDraft(GuideDraft draft) {
+        if (draft.fields().group().kind != draft.fields().kind()) {
+            throw new ApplicationException(HttpStatus.BAD_REQUEST, "Choose a group for this guide type.");
         }
     }
 
-    private record PublishedRevision(long id, String title) {}
+    private static String normalize(String query) {
+        return query == null ? "" : Normalizer.normalize(query, Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT).strip().replaceAll("(?U)\\s+", " ");
+    }
+
+    private static ApplicationException guideNotFound() {
+        return new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_GUIDE_NOT_FOUND);
+    }
+
+    private static ApplicationException requestConflict() {
+        return new ApplicationException(HttpStatus.CONFLICT, ERROR_GROW_PLAN_REQUEST_REUSED);
+    }
 }

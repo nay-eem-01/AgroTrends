@@ -62,6 +62,8 @@ public class SecurityConstants {
             "/api/stats/public",
             "/api/grow-guides",
             "/api/grow-guides/*",
+            "/api/grow-guides/*/availability",
+            "/api/grow-guide-groups",
             "/actuator/health",
             "/share/questions/*",
             "/share/stories/*",

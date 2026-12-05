@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -34,12 +35,15 @@ public class GrowGuideController {
 
     @GetMapping("/grow-guides")
     @Operation(operationId = "listGrowGuides", summary = "List published growing guides", description = "Payload is a page of GuideSummary.")
-    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GuideSummary.class)))
-    public ResponseEntity<HttpResponse> guides(@RequestParam(required = false) Category category,
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GrowGuidePage.class)))
+    public ResponseEntity<HttpResponse> guides(@RequestParam(required = false) Kind kind,
+                                               @RequestParam(required = false) GuideGroup group,
+                                               @RequestParam(required = false) Setup setup,
+                                               @RequestParam(required = false) @Size(max = 120) String q,
                                                @RequestParam(defaultValue = DEFAULT_PAGE_NO) int pageNo,
                                                @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
         return HttpResponse.getResponseEntity(true, "Grow guides loaded.",
-                guides.guides(category, CommonUtils.clampedPageable(pageNo, pageSize, Sort.unsorted())));
+                guides.guides(kind, group, setup, q, CommonUtils.clampedPageable(pageNo, pageSize, Sort.unsorted())));
     }
 
     @GetMapping("/grow-guides/{slug}")
@@ -49,10 +53,25 @@ public class GrowGuideController {
         return HttpResponse.getResponseEntity(true, "Grow guide loaded.", guides.guide(slug));
     }
 
+    @GetMapping("/grow-guide-groups")
+    @Operation(operationId = "listPublishedGrowGuideGroups", summary = "List guide groups with published content")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GroupList.class)))
+    public ResponseEntity<HttpResponse> groups() {
+        return HttpResponse.getResponseEntity(true, "Guide groups loaded.", new GroupList(guides.groups()));
+    }
+
+    @GetMapping("/grow-guides/{slug}/availability")
+    @Operation(operationId = "getGrowGuideAvailability", summary = "Check whether a saved guest revision can be resumed")
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GuideAvailability.class)))
+    public ResponseEntity<HttpResponse> availability(@PathVariable String slug, @RequestParam long revisionId) {
+        return HttpResponse.getResponseEntity(true, "Guide availability checked.",
+                new GuideAvailability(guides.available(slug, revisionId)));
+    }
+
     @GetMapping("/me/plans")
     @Operation(operationId = "listGrowPlans", summary = "List your growing plans", description = "Payload is a page of PlanSummary.",
             security = @SecurityRequirement(name = "jwtToken"))
-    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanSummary.class)))
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GrowPlanPage.class)))
     public ResponseEntity<HttpResponse> plans(@RequestParam(defaultValue = DEFAULT_PAGE_NO) int pageNo,
                                               @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
                                               @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
@@ -70,6 +89,15 @@ public class GrowGuideController {
         return HttpResponse.getResponseEntity(true, "Plan saved.", guides.save(authorization.currentUserId(lang), request));
     }
 
+    @PostMapping("/me/plans/import")
+    @Operation(operationId = "importGrowPlan", summary = "Import a selected guest checklist into your account",
+            security = @SecurityRequirement(name = "jwtToken"))
+    @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = ImportResult.class)))
+    public ResponseEntity<HttpResponse> importPlan(@Valid @RequestBody ImportPlan request,
+                                                  @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
+        return HttpResponse.getResponseEntity(true, "Plan imported.", guides.importPlan(authorization.currentUserId(lang), request));
+    }
+
     @GetMapping("/me/plans/{id}")
     @Operation(operationId = "getGrowPlan", summary = "Read one of your plans", security = @SecurityRequirement(name = "jwtToken"))
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
@@ -79,10 +107,10 @@ public class GrowGuideController {
     }
 
     @PutMapping("/me/plans/{id}/steps/{step}")
-    @Operation(operationId = "setGrowPlanStep", summary = "Set completion for a one-based step in your plan",
+    @Operation(operationId = "setGrowPlanStep", summary = "Set completion for a step in your pinned revision",
             security = @SecurityRequirement(name = "jwtToken"))
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
-    public ResponseEntity<HttpResponse> complete(@PathVariable long id, @PathVariable int step,
+    public ResponseEntity<HttpResponse> complete(@PathVariable long id, @PathVariable long step,
                                                  @Valid @RequestBody UpdateStep request,
                                                  @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
         return HttpResponse.getResponseEntity(true, "Progress saved.",

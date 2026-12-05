@@ -1,38 +1,29 @@
 package com.project.agriculturalblogapplication.config;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.flywaydb.core.Flyway;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
+/** Runs after Hibernate has initialized the legacy users table. Only the Guides schema is managed here. */
 @Component
+@DependsOn("entityManagerFactory")
 @RequiredArgsConstructor
-public class GrowGuideCatalog implements ApplicationRunner {
+public class GrowGuideCatalog implements InitializingBean {
 
     private final DataSource dataSource;
-    private final JdbcTemplate jdbc;
 
     @Override
-    @Transactional
-    public void run(ApplicationArguments args) throws IOException {
-        // Serialize the additive patch when two application instances start against the same database.
-        jdbc.execute("SELECT pg_advisory_xact_lock(60420261204)");
-        new ResourceDatabasePopulator(new ClassPathResource("grow-guides/schema.sql")).execute(dataSource);
-        String catalog = new ClassPathResource("grow-guides/catalog.json").getContentAsString(StandardCharsets.UTF_8);
-        jdbc.update("""
-                INSERT INTO grow_guide_revisions (slug, version, title, category, summary, content, published_at)
-                SELECT slug, version, title, category, summary, content, now()
-                FROM jsonb_to_recordset(CAST(? AS jsonb)) AS seed(
-                    slug text, version integer, title text, category text, summary text, content jsonb)
-                ON CONFLICT (slug, version) DO NOTHING
-                """, catalog);
+    public void afterPropertiesSet() {
+        Flyway.configure()
+                .dataSource(dataSource)
+                .schemas("grow_guides")
+                .locations("classpath:db/grow-guides")
+                .cleanDisabled(true)
+                .load()
+                .migrate();
     }
 }
