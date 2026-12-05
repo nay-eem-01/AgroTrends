@@ -177,23 +177,23 @@ public class ModerationService {
     private Post load(ReportTarget type, Long id) {
         return switch (type) {
             case BLOG -> {
-                Blog blog = blogService.findForModeration(id).orElse(null);
+                Blog blog = blogService.findIncludingHiddenById(id).orElse(null);
                 yield blog == null ? null : new Post(blog, blog.getTitle() + "\n\n" + SafeHtml.plainText(blog.getContent()),
                         blog.getAuthor().getUser().getId(), NotificationTarget.BLOG, id);
             }
             case QUESTION -> {
-                Question question = questionService.findForModeration(id).orElse(null);
+                Question question = questionService.findIncludingHiddenById(id).orElse(null);
                 yield question == null ? null : new Post(question,
                         question.getTitle() + "\n\n" + SafeHtml.plainText(question.getContent()),
                         question.getUser().getId(), NotificationTarget.QUESTION, id);
             }
             case ANSWER -> {
-                Answer answer = answerService.findForModeration(id).orElse(null);
+                Answer answer = answerService.findIncludingHiddenById(id).orElse(null);
                 yield answer == null ? null : new Post(answer, SafeHtml.plainText(answer.getContent()),
                         answer.getUser().getId(), NotificationTarget.QUESTION, answer.getQuestion().getId());
             }
             case COMMENT -> {
-                Comment comment = commentService.findForModeration(id).orElse(null);
+                Comment comment = commentService.findIncludingHiddenById(id).orElse(null);
                 yield comment == null ? null : new Post(comment, comment.getCommentContent(),
                         comment.getUser().getId(), NotificationTarget.BLOG, comment.getBlog().getId());
             }

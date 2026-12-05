@@ -89,13 +89,13 @@ public class CommentService {
         commentRepository.delete(comment);
     }
 
-    Optional<Comment> findForModeration(Long id) {
+    Optional<Comment> findIncludingHiddenById(Long id) {
         return commentRepository.findById(id);
     }
 
     // Hidden comments can still be deleted, by their author or a moderator confirming the reports.
     private Comment findIncludingHidden(Long commentId) {
-        return findForModeration(commentId).orElseThrow(() ->
+        return findIncludingHiddenById(commentId).orElseThrow(() ->
                 new ApplicationException(HttpStatus.NOT_FOUND, ErrorCode.ERROR_COMMENT_NOT_FOUND));
     }
 
