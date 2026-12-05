@@ -27,6 +27,7 @@ import com.project.agriculturalblogapplication.model.response.ExpertSummaryRespo
 import com.project.agriculturalblogapplication.model.response.QuestionResponse;
 import com.project.agriculturalblogapplication.payloads.PaginationArgs;
 import com.project.agriculturalblogapplication.repositories.BlogRepositories;
+import com.project.agriculturalblogapplication.repositories.ImageReferenceRepository;
 import com.project.agriculturalblogapplication.security.service.CustomUserDetails;
 import com.project.agriculturalblogapplication.service.AiService;
 import com.project.agriculturalblogapplication.service.AuthorProfileService;
@@ -93,7 +94,8 @@ class AgriculturalBlogApplicationTests {
 
     @Test
     @Transactional
-    void categoryAndTagFollowsIncludeOnlyMatchingPublicContentAndReturnTheAuthorPhoto() {
+    void categoryAndTagFollowsIncludeOnlyMatchingPublicContentAndReturnTheAuthorPhoto(
+            @Autowired ImageReferenceRepository images) {
         User reader = user("Test reader");
         User writer = user("Test writer");
         Author author = new Author();
@@ -119,10 +121,14 @@ class AgriculturalBlogApplicationTests {
         story.setAuthor(author);
         story.setCategory(rice);
         story.setTitle("Test profile photo");
-        story.setContent("Test text");
+        story.setContent("<img src='https://images.example/story.webp'>");
         entities.persist(story);
         entities.flush();
         entities.clear();
+
+        assertTrue(images.isReferenced("https://images.example/story.webp"));
+        assertTrue(images.isReferenced("https://images.example/writer.webp"));
+        assertFalse(images.isReferenced("https://images.example/unused.webp"));
 
         CustomUserDetails principal = CustomUserDetails.build(reader);
         SecurityContextHolder.getContext().setAuthentication(
