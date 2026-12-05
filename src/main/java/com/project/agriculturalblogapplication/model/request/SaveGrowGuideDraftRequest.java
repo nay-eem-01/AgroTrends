@@ -6,8 +6,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -15,7 +15,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class SaveGrowGuideDraftRequest {
     @NotNull
     @Valid
@@ -24,4 +23,7 @@ public class SaveGrowGuideDraftRequest {
     @NotEmpty
     @Size(max = 50)
     private List<@NotNull @Valid StepInput> steps;
+
+    @Positive
+    private Long draftVersion;
 }
