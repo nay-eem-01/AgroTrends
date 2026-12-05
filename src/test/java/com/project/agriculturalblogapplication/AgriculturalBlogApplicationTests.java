@@ -33,6 +33,7 @@ import com.project.agriculturalblogapplication.service.AiService;
 import com.project.agriculturalblogapplication.service.AuthorProfileService;
 import com.project.agriculturalblogapplication.service.FollowService;
 import com.project.agriculturalblogapplication.service.GrowGuideService;
+import com.project.agriculturalblogapplication.service.LaunchMetricsService;
 import com.project.agriculturalblogapplication.service.QuestionService;
 import jakarta.persistence.EntityManager;
 import org.flywaydb.core.Flyway;
@@ -95,7 +96,7 @@ class AgriculturalBlogApplicationTests {
     @Test
     @Transactional
     void categoryAndTagFollowsIncludeOnlyMatchingPublicContentAndReturnTheAuthorPhoto(
-            @Autowired ImageReferenceRepository images) {
+            @Autowired ImageReferenceRepository images, @Autowired LaunchMetricsService launchMetrics) {
         User reader = user("Test reader");
         User writer = user("Test writer");
         Author author = new Author();
@@ -129,6 +130,7 @@ class AgriculturalBlogApplicationTests {
         assertTrue(images.isReferenced("https://images.example/story.webp"));
         assertTrue(images.isReferenced("https://images.example/writer.webp"));
         assertFalse(images.isReferenced("https://images.example/unused.webp"));
+        assertTrue(launchMetrics.weeks(1).getFirst().questions() >= 3);
 
         CustomUserDetails principal = CustomUserDetails.build(reader);
         SecurityContextHolder.getContext().setAuthentication(
