@@ -1,6 +1,11 @@
 package com.project.agriculturalblogapplication.service;
 
 import com.project.agriculturalblogapplication.enums.AiAnswerStatus;
+import com.project.agriculturalblogapplication.model.LaunchMetricRows.Activity;
+import com.project.agriculturalblogapplication.model.LaunchMetricRows.AiAnswer;
+import com.project.agriculturalblogapplication.model.LaunchMetricRows.Answer;
+import com.project.agriculturalblogapplication.model.LaunchMetricRows.Badge;
+import com.project.agriculturalblogapplication.model.LaunchMetricRows.Question;
 import com.project.agriculturalblogapplication.model.response.LaunchWeekResponse;
 import org.junit.jupiter.api.Test;
 
@@ -18,25 +23,21 @@ class LaunchMetricsServiceTest {
     private static final LocalDateTime NEXT_MONDAY = MONDAY.plusWeeks(1);
     private static final long ASKER = 1L, OTHER_ASKER = 2L, ANSWERER = 3L, STAFF = 9L;
 
-    private static Object[] row(Object... values) {
-        return values;
-    }
-
     private final LaunchMetricsService.Facts facts = new LaunchMetricsService.Facts(
-            List.of(row(10L, ASKER, MONDAY.plusHours(1)), row(11L, OTHER_ASKER, MONDAY.plusHours(2)),
-                    row(12L, STAFF, MONDAY.plusDays(2)), row(13L, ASKER, MONDAY.minusDays(1))),
+            List.of(new Question(10L, ASKER, MONDAY.plusHours(1)), new Question(11L, OTHER_ASKER, MONDAY.plusHours(2)),
+                    new Question(12L, STAFF, MONDAY.plusDays(2)), new Question(13L, ASKER, MONDAY.minusDays(1))),
             // Answers by someone other than the asker (the query leaves self-answers out).
-            List.of(row(10L, ANSWERER, MONDAY.plusHours(20)),          // within 24h
-                    row(11L, ANSWERER, MONDAY.plusHours(30)),          // too late...
-                    row(11L, STAFF, MONDAY.plusHours(10))),            // ...but staff answered it in time
-            List.of(row(ANSWERER, MONDAY.plusHours(20)), row(ANSWERER, MONDAY.plusHours(30)), row(STAFF, MONDAY.plusDays(3))),
-            List.of(row(ASKER, MONDAY.plusHours(1), AiAnswerStatus.CONFIRMED, MONDAY.plusHours(40), STAFF),
-                    row(OTHER_ASKER, MONDAY.plusHours(2), AiAnswerStatus.CORRECTED, MONDAY.plusHours(60), ANSWERER),
-                    row(STAFF, MONDAY.plusDays(2), AiAnswerStatus.FLAGGED, MONDAY.plusDays(2).plusHours(1), STAFF)),
-            List.of(row(ANSWERER, MONDAY.minusWeeks(2), null),
-                    row(STAFF, MONDAY.minusWeeks(2), MONDAY.plusDays(1)),           // revoked during the week
-                    row(OTHER_ASKER, NEXT_MONDAY.plusDays(1), null)),               // granted after it
-            List.of(row(ASKER, MONDAY.plusHours(1)), row(STAFF, MONDAY.minusWeeks(3))),
+            List.of(new Answer(10L, ANSWERER, MONDAY.plusHours(20)),          // within 24h
+                    new Answer(11L, ANSWERER, MONDAY.plusHours(30)),          // too late...
+                    new Answer(11L, STAFF, MONDAY.plusHours(10))),            // ...but staff answered it in time
+            List.of(new Activity(ANSWERER, MONDAY.plusHours(20)), new Activity(ANSWERER, MONDAY.plusHours(30)), new Activity(STAFF, MONDAY.plusDays(3))),
+            List.of(new AiAnswer(ASKER, MONDAY.plusHours(1), AiAnswerStatus.CONFIRMED, MONDAY.plusHours(40), STAFF),
+                    new AiAnswer(OTHER_ASKER, MONDAY.plusHours(2), AiAnswerStatus.CORRECTED, MONDAY.plusHours(60), ANSWERER),
+                    new AiAnswer(STAFF, MONDAY.plusDays(2), AiAnswerStatus.FLAGGED, MONDAY.plusDays(2).plusHours(1), STAFF)),
+            List.of(new Badge(ANSWERER, MONDAY.minusWeeks(2), null),
+                    new Badge(STAFF, MONDAY.minusWeeks(2), MONDAY.plusDays(1)),           // revoked during the week
+                    new Badge(OTHER_ASKER, NEXT_MONDAY.plusDays(1), null)),               // granted after it
+            List.of(new Activity(ASKER, MONDAY.plusHours(1)), new Activity(STAFF, MONDAY.minusWeeks(3))),
             Set.of(STAFF));
 
     @Test

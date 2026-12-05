@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -239,6 +240,10 @@ public class BlogService {
         remove(findByIdWithException(id));
     }
 
+    Optional<Blog> findForModeration(Long id) {
+        return blogRepositories.findById(id);
+    }
+
     private void remove(Blog blog) {
         imageCleanup.consider(blog.getImageUrl(), blog.getContent());
         imageCleanup.blogComments(blog.getId());
@@ -367,7 +372,7 @@ public class BlogService {
     }
 
     public Blog findByIdWithException(Long blogId) {
-        return blogRepositories.findById(blogId).orElseThrow(()->
+        return findForModeration(blogId).orElseThrow(()->
                 new ApplicationException(HttpStatus.NOT_FOUND, ErrorCode.ERROR_BLOG_NOT_FOUND));
     }
 }
