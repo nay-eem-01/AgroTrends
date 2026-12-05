@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Run Grow Guides PostgreSQL tests in CI | ✅ |
 | Use one in-process notification publisher | ✅ |
 | Remove direct EntityManager reads from moderation and launch metrics | ✅ |
 | Put the session JPA entity in the standard package | ✅ |
