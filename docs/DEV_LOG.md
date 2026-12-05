@@ -5,6 +5,13 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Grow Guides Java conventions
+
+- Moved Grow Guides enums, request classes and response records to the standard packages. Staff pagination now returns the standard page fields alongside the fields already used by the web client.
+- Kept the request JSON structure, published content shape and existing endpoint paths.
+
+---
+
 ## 2026-12-05 — Grow Guides Phase 1
 
 - Added search by published guide title and aliases, a Guides-only versioned PostgreSQL schema, and permissioned draft, publish, unpublish and withdraw operations.

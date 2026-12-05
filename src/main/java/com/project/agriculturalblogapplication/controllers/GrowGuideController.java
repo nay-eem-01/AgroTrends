@@ -1,5 +1,20 @@
 package com.project.agriculturalblogapplication.controllers;
 
+import com.project.agriculturalblogapplication.enums.GuideGroup;
+import com.project.agriculturalblogapplication.enums.GuideKind;
+import com.project.agriculturalblogapplication.enums.GuideSetup;
+import com.project.agriculturalblogapplication.model.request.ImportGrowPlanRequest;
+import com.project.agriculturalblogapplication.model.request.SaveGrowPlanRequest;
+import com.project.agriculturalblogapplication.model.request.UpdateGrowPlanStepRequest;
+import com.project.agriculturalblogapplication.model.response.GroupList;
+import com.project.agriculturalblogapplication.model.response.GrowGuidePage;
+import com.project.agriculturalblogapplication.model.response.GrowPlanPage;
+import com.project.agriculturalblogapplication.model.response.GuideAvailability;
+import com.project.agriculturalblogapplication.model.response.GuideDetail;
+import com.project.agriculturalblogapplication.model.response.GuideSummary;
+import com.project.agriculturalblogapplication.model.response.ImportResult;
+import com.project.agriculturalblogapplication.model.response.PlanDetail;
+import com.project.agriculturalblogapplication.model.response.PlanSummary;
 import com.project.agriculturalblogapplication.config.CommonApiResponses;
 import com.project.agriculturalblogapplication.model.response.HttpResponse;
 import com.project.agriculturalblogapplication.security.service.AuthorizationService;
@@ -21,7 +36,6 @@ import org.springframework.web.bind.annotation.*;
 import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_LANGUAGE_CODE;
 import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_PAGE_NO;
 import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_PAGE_SIZE;
-import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
 
 @RestController
 @RequestMapping("/api")
@@ -36,9 +50,9 @@ public class GrowGuideController {
     @GetMapping("/grow-guides")
     @Operation(operationId = "listGrowGuides", summary = "List published growing guides", description = "Payload is a page of GuideSummary.")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GrowGuidePage.class)))
-    public ResponseEntity<HttpResponse> guides(@RequestParam(required = false) Kind kind,
+    public ResponseEntity<HttpResponse> guides(@RequestParam(required = false) GuideKind kind,
                                                @RequestParam(required = false) GuideGroup group,
-                                               @RequestParam(required = false) Setup setup,
+                                               @RequestParam(required = false) GuideSetup setup,
                                                @RequestParam(required = false) @Size(max = 120) String q,
                                                @RequestParam(defaultValue = DEFAULT_PAGE_NO) int pageNo,
                                                @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
@@ -84,7 +98,7 @@ public class GrowGuideController {
     @Operation(operationId = "saveGrowPlan", summary = "Save a published guide revision as a new plan",
             security = @SecurityRequirement(name = "jwtToken"))
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
-    public ResponseEntity<HttpResponse> save(@Valid @RequestBody SavePlan request,
+    public ResponseEntity<HttpResponse> save(@Valid @RequestBody SaveGrowPlanRequest request,
                                              @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
         return HttpResponse.getResponseEntity(true, "Plan saved.", guides.save(authorization.currentUserId(lang), request));
     }
@@ -93,7 +107,7 @@ public class GrowGuideController {
     @Operation(operationId = "importGrowPlan", summary = "Import a selected guest checklist into your account",
             security = @SecurityRequirement(name = "jwtToken"))
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = ImportResult.class)))
-    public ResponseEntity<HttpResponse> importPlan(@Valid @RequestBody ImportPlan request,
+    public ResponseEntity<HttpResponse> importPlan(@Valid @RequestBody ImportGrowPlanRequest request,
                                                   @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
         return HttpResponse.getResponseEntity(true, "Plan imported.", guides.importPlan(authorization.currentUserId(lang), request));
     }
@@ -111,9 +125,9 @@ public class GrowGuideController {
             security = @SecurityRequirement(name = "jwtToken"))
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = PlanDetail.class)))
     public ResponseEntity<HttpResponse> complete(@PathVariable long id, @PathVariable long step,
-                                                 @Valid @RequestBody UpdateStep request,
+                                                 @Valid @RequestBody UpdateGrowPlanStepRequest request,
                                                  @RequestParam(defaultValue = DEFAULT_LANGUAGE_CODE) String lang) {
         return HttpResponse.getResponseEntity(true, "Progress saved.",
-                guides.complete(authorization.currentUserId(lang), id, step, request.completed()));
+                guides.complete(authorization.currentUserId(lang), id, step, request.getCompleted()));
     }
 }

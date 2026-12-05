@@ -1,5 +1,23 @@
 package com.project.agriculturalblogapplication.service;
 
+import com.project.agriculturalblogapplication.enums.GuideGroup;
+import com.project.agriculturalblogapplication.enums.GuideKind;
+import com.project.agriculturalblogapplication.enums.GuideSetup;
+import com.project.agriculturalblogapplication.model.StepInput;
+import com.project.agriculturalblogapplication.model.request.CreateGrowGuideRequest;
+import com.project.agriculturalblogapplication.model.request.ImportGrowPlanRequest;
+import com.project.agriculturalblogapplication.model.request.SaveGrowGuideDraftRequest;
+import com.project.agriculturalblogapplication.model.request.SaveGrowPlanRequest;
+import com.project.agriculturalblogapplication.model.response.GroupSummary;
+import com.project.agriculturalblogapplication.model.response.GuideDetail;
+import com.project.agriculturalblogapplication.model.response.GuideDraft;
+import com.project.agriculturalblogapplication.model.response.GuideStep;
+import com.project.agriculturalblogapplication.model.response.GuideSummary;
+import com.project.agriculturalblogapplication.model.response.ImportResult;
+import com.project.agriculturalblogapplication.model.response.PlanDetail;
+import com.project.agriculturalblogapplication.model.response.PlanSummary;
+import com.project.agriculturalblogapplication.model.response.StaffGuide;
+import com.project.agriculturalblogapplication.model.response.StaffGuideSummary;
 import com.project.agriculturalblogapplication.exceptionHandler.ApplicationException;
 import com.project.agriculturalblogapplication.repositories.GrowGuideRepository;
 import com.project.agriculturalblogapplication.repositories.GrowGuideRepository.EditorialGuide;
@@ -18,7 +36,6 @@ import java.util.Locale;
 import java.util.Set;
 
 import static com.project.agriculturalblogapplication.constatnt.ErrorCode.*;
-import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +44,7 @@ public class GrowGuideService {
 
     private final GrowGuideRepository repository;
 
-    public Page<GuideSummary> guides(Kind kind, GuideGroup group, Setup setup, String query, Pageable page) {
+    public Page<GuideSummary> guides(GuideKind kind, GuideGroup group, GuideSetup setup, String query, Pageable page) {
         return repository.publicGuides(kind, group, setup, normalize(query), page);
     }
 
@@ -52,15 +69,15 @@ public class GrowGuideService {
     }
 
     @Transactional
-    public PlanDetail save(long owner, SavePlan request) {
-        var revision = repository.lockAvailableRevision(request.slug(), request.version())
+    public PlanDetail save(long owner, SaveGrowPlanRequest request) {
+        var revision = repository.lockAvailableRevision(request.getSlug(), request.getVersion())
                 .orElseThrow(GrowGuideService::guideNotFound);
-        String name = request.name() == null || request.name().isBlank() ? revision.fields().title() : request.name().strip();
-        var inserted = repository.insertPlan(owner, revision.id(), request.requestKey(), name, null);
+        String name = request.getName() == null || request.getName().isBlank() ? revision.fields().title() : request.getName().strip();
+        var inserted = repository.insertPlan(owner, revision.id(), request.getRequestKey(), name, null);
         if (inserted.isPresent()) {
             return new PlanDetail(inserted.get(), name, detail(revision), List.of());
         }
-        var existing = repository.plan(owner, request.requestKey()).orElseThrow();
+        var existing = repository.plan(owner, request.getRequestKey()).orElseThrow();
         if (existing.importedSteps() != null || existing.revisionId() != revision.id() || !existing.name().equals(name)) {
             throw requestConflict();
         }
@@ -68,20 +85,20 @@ public class GrowGuideService {
     }
 
     @Transactional
-    public ImportResult importPlan(long owner, ImportPlan request) {
-        var existing = repository.plan(owner, request.guestPlanId());
+    public ImportResult importPlan(long owner, ImportGrowPlanRequest request) {
+        var existing = repository.plan(owner, request.getGuestPlanId());
         if (existing.isPresent()) {
             return imported(existing.get(), request);
         }
-        var revision = repository.lockAvailableRevision(request.guideId(), request.revisionId())
+        var revision = repository.lockAvailableRevision(request.getGuideId(), request.getRevisionId())
                 .orElseThrow(GrowGuideService::guideNotFound);
-        validateSteps(repository.steps(revision.id()), request.completedStepIds());
-        var inserted = repository.insertPlan(owner, revision.id(), request.guestPlanId(), revision.fields().title(),
-                request.completedStepIds().stream().sorted().toList());
+        validateSteps(repository.steps(revision.id()), request.getCompletedStepIds());
+        var inserted = repository.insertPlan(owner, revision.id(), request.getGuestPlanId(), revision.fields().title(),
+                request.getCompletedStepIds().stream().sorted().toList());
         if (inserted.isEmpty()) {
-            return imported(repository.plan(owner, request.guestPlanId()).orElseThrow(), request);
+            return imported(repository.plan(owner, request.getGuestPlanId()).orElseThrow(), request);
         }
-        for (long step : request.completedStepIds()) {
+        for (long step : request.getCompletedStepIds()) {
             repository.setComplete(inserted.get(), revision.id(), step, true);
         }
         return new ImportResult(inserted.get());
@@ -112,16 +129,18 @@ public class GrowGuideService {
     }
 
     @Transactional
-    public StaffGuide createDraft(CreateGuide request) {
-        validateDraft(request.draft());
-        long id = repository.createDraft(request.slug(), request.draft()).orElseThrow(() ->
-                new ApplicationException(HttpStatus.CONFLICT, "A guide already uses this public link."));
+    public StaffGuide createDraft(CreateGrowGuideRequest request) {
+        var draft = draftContent(request.getDraft());
+        validateDraft(draft);
+        long id = repository.createDraft(request.getSlug(), draft).orElseThrow(() ->
+                new ApplicationException(HttpStatus.CONFLICT, ERROR_GROW_GUIDE_SLUG_REUSED));
         return staffGuide(id);
     }
 
     @Transactional
-    public StaffGuide saveDraft(long id, GuideDraft draft) {
+    public StaffGuide saveDraft(long id, SaveGrowGuideDraftRequest request) {
         editorialGuide(id, true);
+        var draft = draftContent(request);
         validateDraft(draft);
         repository.saveDraft(id, draft);
         return staffGuide(id);
@@ -131,10 +150,10 @@ public class GrowGuideService {
     public StaffGuide publish(long id, long draftVersion) {
         var guide = editorialGuide(id, true);
         if (guide.draft() == null) {
-            throw new ApplicationException(HttpStatus.CONFLICT, "Save a draft before publishing.");
+            throw new ApplicationException(HttpStatus.CONFLICT, ERROR_GROW_GUIDE_DRAFT_REQUIRED);
         }
         if (guide.draftVersion() != draftVersion) {
-            throw new ApplicationException(HttpStatus.CONFLICT, "The draft changed. Reload it before publishing.");
+            throw new ApplicationException(HttpStatus.CONFLICT, ERROR_GROW_GUIDE_DRAFT_CHANGED);
         }
         var fields = guide.draft().fields();
         repository.publish(id, guide.draft(), normalize(String.join(" ", fields.title(), guide.slug(),
@@ -167,7 +186,7 @@ public class GrowGuideService {
 
     private Revision planRevision(SavedPlan plan, boolean lock) {
         return repository.revision(plan.revisionId(), lock).filter(revision -> !revision.withdrawn())
-                .orElseThrow(() -> new ApplicationException(HttpStatus.GONE, "This guide revision was withdrawn."));
+                .orElseThrow(() -> new ApplicationException(HttpStatus.GONE, ERROR_GROW_GUIDE_WITHDRAWN));
     }
 
     private SavedPlan ownedPlan(long owner, long id, boolean lock) {
@@ -175,10 +194,10 @@ public class GrowGuideService {
                 .orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_PLAN_NOT_FOUND));
     }
 
-    private ImportResult imported(SavedPlan existing, ImportPlan request) {
-        if (existing.importedSteps() == null || existing.revisionId() != request.revisionId()
-                || !existing.importedSteps().equals(request.completedStepIds().stream().sorted().toList())
-                || repository.revision(existing.revisionId()).orElseThrow().guideId() != request.guideId()) {
+    private ImportResult imported(SavedPlan existing, ImportGrowPlanRequest request) {
+        if (existing.importedSteps() == null || existing.revisionId() != request.getRevisionId()
+                || !existing.importedSteps().equals(request.getCompletedStepIds().stream().sorted().toList())
+                || repository.revision(existing.revisionId()).orElseThrow().guideId() != request.getGuideId()) {
             throw requestConflict();
         }
         return new ImportResult(existing.id());
@@ -199,9 +218,13 @@ public class GrowGuideService {
         }
     }
 
+    private static GuideDraft draftContent(SaveGrowGuideDraftRequest request) {
+        return new GuideDraft(request.getFields(), request.getSteps());
+    }
+
     private static void validateDraft(GuideDraft draft) {
-        if (draft.fields().group().kind != draft.fields().kind()) {
-            throw new ApplicationException(HttpStatus.BAD_REQUEST, "Choose a group for this guide type.");
+        if (draft.fields().group().getKind() != draft.fields().kind()) {
+            throw new ApplicationException(HttpStatus.BAD_REQUEST, ERROR_GROW_GUIDE_WRONG_GROUP);
         }
     }
 

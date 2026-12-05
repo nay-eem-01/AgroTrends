@@ -1,5 +1,11 @@
 package com.project.agriculturalblogapplication.controllers;
 
+import com.project.agriculturalblogapplication.model.request.CreateGrowGuideRequest;
+import com.project.agriculturalblogapplication.model.request.PublishGrowGuideRequest;
+import com.project.agriculturalblogapplication.model.request.SaveGrowGuideDraftRequest;
+import com.project.agriculturalblogapplication.model.response.GuideDraft;
+import com.project.agriculturalblogapplication.model.response.StaffGuide;
+import com.project.agriculturalblogapplication.model.response.StaffGuidePage;
 import com.project.agriculturalblogapplication.config.CommonApiResponses;
 import com.project.agriculturalblogapplication.model.response.HttpResponse;
 import com.project.agriculturalblogapplication.service.GrowGuideService;
@@ -19,7 +25,6 @@ import org.springframework.web.bind.annotation.*;
 
 import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_PAGE_NO;
 import static com.project.agriculturalblogapplication.constatnt.AppConstants.DEFAULT_PAGE_SIZE;
-import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
 
 @RestController
 @RequestMapping("/api/admin/grow-guides")
@@ -38,7 +43,7 @@ public class AdminGrowGuideController {
     public ResponseEntity<HttpResponse> list(@RequestParam(defaultValue = DEFAULT_PAGE_NO) int pageNo,
                                              @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
         return HttpResponse.getResponseEntity(true, "Guides loaded.",
-                new StaffGuidePage(guides.staffGuides(CommonUtils.clampedPageable(pageNo, pageSize, Sort.unsorted()))));
+                guides.staffGuides(CommonUtils.clampedPageable(pageNo, pageSize, Sort.unsorted())));
     }
 
     @GetMapping("/{id}")
@@ -58,22 +63,22 @@ public class AdminGrowGuideController {
     @PostMapping
     @Operation(operationId = "createGrowGuideDraft", summary = "Create a guide with its first draft")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = StaffGuide.class)))
-    public ResponseEntity<HttpResponse> create(@Valid @RequestBody CreateGuide request) {
+    public ResponseEntity<HttpResponse> create(@Valid @RequestBody CreateGrowGuideRequest request) {
         return response("Draft saved.", guides.createDraft(request));
     }
 
     @PutMapping("/{id}/draft")
     @Operation(operationId = "saveGrowGuideDraft", summary = "Save a guide draft")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = StaffGuide.class)))
-    public ResponseEntity<HttpResponse> save(@PathVariable long id, @Valid @RequestBody GuideDraft draft) {
+    public ResponseEntity<HttpResponse> save(@PathVariable long id, @Valid @RequestBody SaveGrowGuideDraftRequest draft) {
         return response("Draft saved.", guides.saveDraft(id, draft));
     }
 
     @PostMapping("/{id}/publish")
     @Operation(operationId = "publishGrowGuide", summary = "Publish the saved draft as an immutable revision")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = StaffGuide.class)))
-    public ResponseEntity<HttpResponse> publish(@PathVariable long id, @Valid @RequestBody PublishGuide request) {
-        return response("Guide published.", guides.publish(id, request.draftVersion()));
+    public ResponseEntity<HttpResponse> publish(@PathVariable long id, @Valid @RequestBody PublishGrowGuideRequest request) {
+        return response("Guide published.", guides.publish(id, request.getDraftVersion()));
     }
 
     @PostMapping("/{id}/unpublish")
