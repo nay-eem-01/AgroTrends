@@ -4,8 +4,8 @@ import com.project.agriculturalblogapplication.enums.NotificationTarget;
 import com.project.agriculturalblogapplication.enums.NotificationType;
 import com.project.agriculturalblogapplication.service.NotificationService;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -16,11 +16,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-class SpringEventNotificationPublisherTest {
+class NotificationPublisherTest {
 
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final NotificationService notificationService = mock(NotificationService.class);
-    private final SpringEventNotificationPublisher publisher = new SpringEventNotificationPublisher(events, notificationService);
+    private final NotificationPublisher publisher = new NotificationPublisher(events, notificationService);
     private final NotificationMessage message =
             new NotificationMessage(1L, 2L, NotificationType.ANSWER_ACCEPTED, NotificationTarget.QUESTION, 3L);
 
@@ -43,12 +43,10 @@ class SpringEventNotificationPublisherTest {
     }
 
     @Test
-    void itIsTheDefaultTransportAndDeliversAfterCommitOrAtOnceOutsideATransaction() throws Exception {
-        ConditionalOnProperty condition = SpringEventNotificationPublisher.class.getAnnotation(ConditionalOnProperty.class);
-        assertEquals("spring", condition.havingValue());
-        assertTrue(condition.matchIfMissing());
-        TransactionalEventListener listener = SpringEventNotificationPublisher.class
+    void deliversAfterCommitOrAtOnceOutsideATransaction() throws Exception {
+        TransactionalEventListener listener = NotificationPublisher.class
                 .getMethod("deliver", NotificationMessage.class).getAnnotation(TransactionalEventListener.class);
+        assertEquals(TransactionPhase.AFTER_COMMIT, listener.phase());
         assertTrue(listener.fallbackExecution());
     }
 }

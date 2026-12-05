@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Notification publisher
+
+- Use the existing after-commit Spring events directly. Removed the transport setting and its single implementation interface.
+
+---
+
 ## 2026-12-05 — Moderation and launch metrics queries
 
 - Moderation loads reported posts through their owning services. Launch metrics use typed Spring Data query results instead of positional arrays.
