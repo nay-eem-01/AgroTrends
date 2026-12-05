@@ -41,13 +41,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -195,6 +200,8 @@ class AgriculturalBlogApplicationTests {
         var draft = growGuides.createDraft(new CreateGrowGuideRequest("fixture-chilli",
                 guideFixture("মরিচ", GuideKind.PLANT, GuideGroup.VEGETABLE, "morich")));
         assertTrue(growGuides.guides(null, null, null, "morich", PageRequest.of(0, 20)).isEmpty());
+        assertTrue(growGuides.staffGuides(PageRequest.of(0, 1)).getTotalElements() > 1);
+        assertEquals("মরিচ", growGuides.staffGuides(PageRequest.of(0, 1)).getContent().getFirst().title());
         var published = growGuides.publish(draft.id(), draft.draftVersion());
         var original = growGuides.guide(draft.slug());
         assertEquals("মরিচ", growGuides.guides(null, null, GuideSetup.BALCONY,
@@ -202,6 +209,9 @@ class AgriculturalBlogApplicationTests {
         assertTrue(growGuides.guides(null, null, GuideSetup.SMALL_PLOT,
                 "মরিচ", PageRequest.of(0, 20)).isEmpty());
         assertEquals(GuideLanguage.BN, original.guide().language());
+        assertEquals(1, growGuides.guides(GuideKind.PLANT, GuideGroup.VEGETABLE, GuideSetup.BALCONY,
+                "MORICH", PageRequest.of(0, 1)).getTotalElements());
+        assertTrue(growGuides.groups().stream().anyMatch(group -> group.group() == GuideGroup.VEGETABLE));
         assertEquals(published.publishedRevisionId(), original.revisionId());
 
         long owner = user("Guide owner").getId();
@@ -242,14 +252,63 @@ class AgriculturalBlogApplicationTests {
         assertEquals(HttpStatus.CONFLICT, assertThrows(ApplicationException.class, () -> growGuides.importPlan(owner,
                 new ImportGrowPlanRequest(local.getGuestPlanId(), local.getGuideId(), local.getRevisionId(), Set.of()))).getHttpStatus());
 
+        var plans = growGuides.plans(owner, PageRequest.of(0, 1));
+        assertEquals(2, plans.getTotalElements());
+        assertEquals("মরিচ", plans.getContent().getFirst().guideTitle());
+
         growGuides.unpublish(draft.id());
         assertFalse(growGuides.available(draft.slug(), original.revisionId()));
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApplicationException.class,
                 () -> growGuides.guide(draft.slug())).getHttpStatus());
         assertEquals(List.of(step), growGuides.plan(owner, plan.id()).completedSteps());
+        assertEquals(plan.id(), growGuides.save(owner, request).id());
         growGuides.withdraw(draft.id(), original.revisionId());
         assertEquals(HttpStatus.GONE, assertThrows(ApplicationException.class,
                 () -> growGuides.plan(owner, plan.id())).getHttpStatus());
+        assertTrue(growGuides.plans(owner, PageRequest.of(0, 5)).stream()
+                .allMatch(summary -> !summary.available() && summary.stepCount() == 0 && summary.completedCount() == 0));
+    }
+
+    @Test
+    void concurrentGuestImportsSaveOnePlanAndOneProgressRow(@Autowired TransactionTemplate transactions,
+                                                            @Autowired JdbcTemplate jdbc) throws Exception {
+        long owner = transactions.execute(status -> user("Concurrent plan owner").getId());
+        var draft = growGuides.createDraft(new CreateGrowGuideRequest("test-" + UUID.randomUUID(),
+                guideFixture("Mint", GuideKind.PLANT, GuideGroup.HERB, "mint")));
+        try {
+            growGuides.publish(draft.id(), draft.draftVersion());
+            var guide = growGuides.guide(draft.slug());
+            long step = guide.steps().getFirst().id();
+            var request = new ImportGrowPlanRequest(UUID.randomUUID(), draft.id(), guide.revisionId(), Set.of(step));
+
+            var start = new CountDownLatch(1);
+            try (var executor = Executors.newFixedThreadPool(2)) {
+                var first = executor.submit(() -> {
+                    start.await();
+                    return growGuides.importPlan(owner, request).planId();
+                });
+                var second = executor.submit(() -> {
+                    start.await();
+                    return growGuides.importPlan(owner, request).planId();
+                });
+                start.countDown();
+                long planId = first.get(10, TimeUnit.SECONDS);
+                assertEquals(planId, second.get(10, TimeUnit.SECONDS));
+                assertEquals(List.of(step), growGuides.plan(owner, planId).completedSteps());
+                assertEquals(1, growGuides.plans(owner, PageRequest.of(0, 10)).getTotalElements());
+            }
+        } finally {
+            transactions.executeWithoutResult(status -> {
+                jdbc.update("DELETE FROM public.users WHERE id = ?", owner);
+                jdbc.update("UPDATE grow_guides.guide SET published_revision_id = NULL WHERE id = ?", draft.id());
+                jdbc.update("""
+                        DELETE FROM grow_guides.step WHERE revision_id IN
+                        (SELECT id FROM grow_guides.revision WHERE guide_id = ?)
+                        """, draft.id());
+                jdbc.update("DELETE FROM grow_guides.revision WHERE guide_id = ?", draft.id());
+                jdbc.update("DELETE FROM grow_guides.guide WHERE id = ?", draft.id());
+            });
+        }
     }
 
     private static SaveGrowGuideDraftRequest guideFixture(String title, GuideKind kind,
