@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Modular monolith research
+
+- Documented the Maven layout, module dependencies, and verification steps for extracting Grow Guides first. See the [modular monolith study](research/agrotrends-modular-monolith.md).
+
+---
+
 ## 2026-12-05 — Service names and conflict message
 
 - Named shared post lookups for their visibility behavior. The draft conflict message now applies to either saving or publishing.
