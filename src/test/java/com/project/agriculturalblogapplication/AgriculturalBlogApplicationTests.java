@@ -270,6 +270,21 @@ class AgriculturalBlogApplicationTests {
     }
 
     @Test
+    @Transactional
+    void rejectsDraftSaveFromAnOlderEditorVersion() {
+        var request = guideFixture("Original", GuideKind.PLANT, GuideGroup.HERB, "mint");
+        var draft = growGuides.createDraft(new CreateGrowGuideRequest("stale-editor", request));
+        var newer = guideFixture("Newer edit", GuideKind.PLANT, GuideGroup.HERB, "mint");
+        newer.setDraftVersion(draft.draftVersion());
+        growGuides.saveDraft(draft.id(), newer);
+
+        request.setDraftVersion(draft.draftVersion());
+        var error = assertThrows(ApplicationException.class, () -> growGuides.saveDraft(draft.id(), request));
+        assertEquals(HttpStatus.CONFLICT, error.getHttpStatus());
+        assertEquals("Newer edit", growGuides.staffGuide(draft.id()).draft().fields().title());
+    }
+
+    @Test
     void concurrentGuestImportsSaveOnePlanAndOneProgressRow(@Autowired TransactionTemplate transactions,
                                                             @Autowired JdbcTemplate jdbc) throws Exception {
         long owner = transactions.execute(status -> user("Concurrent plan owner").getId());
@@ -313,11 +328,13 @@ class AgriculturalBlogApplicationTests {
 
     private static SaveGrowGuideDraftRequest guideFixture(String title, GuideKind kind,
                                                           GuideGroup group, String alias) {
-        return new SaveGrowGuideDraftRequest(new GuideFields(
+        var request = new SaveGrowGuideDraftRequest();
+        request.setFields(new GuideFields(
                 GuideLanguage.BN, kind, group, title, "পরীক্ষার নির্দেশিকা", null, List.of(alias),
                 Set.of(GuideSetup.BALCONY), null, null, null, List.of(), List.of(), null, null,
-                List.of(), List.of(), null),
-                List.of(new StepInput("টব দেখুন", "পরীক্ষার ধাপ।")));
+                List.of(), List.of(), null));
+        request.setSteps(List.of(new StepInput("টব দেখুন", "পরীক্ষার ধাপ।")));
+        return request;
     }
 
     private void expert(User user, Category category, int points) {

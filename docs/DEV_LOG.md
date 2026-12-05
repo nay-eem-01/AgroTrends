@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Guide draft edits
+
+- Staff saves reject an outdated draft version with 409. The web editor sends its loaded version. The backend still accepts saves from older clients that omit it.
+
+---
+
 ## 2026-12-05 — Grow Guides persistence
 
 - Mapped Guides, revisions, steps, plans and progress as JPA entities. Spring Data repositories handle reads and writes. The PostgreSQL upsert still guards against duplicate concurrent plan requests.

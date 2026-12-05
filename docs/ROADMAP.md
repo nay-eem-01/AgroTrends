@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Reject stale editorial draft saves | ✅ |
 | Replace Grow Guides JDBC with Spring Data JPA | ✅ |
 | Use Spring Boot Flyway startup for the Guides schema | ✅ |
 | Put Grow Guides requests, responses and enums in the standard packages | ✅ |

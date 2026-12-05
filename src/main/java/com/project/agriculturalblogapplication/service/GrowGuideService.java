@@ -185,6 +185,9 @@ public class GrowGuideService {
     @Transactional
     public StaffGuide saveDraft(long id, SaveGrowGuideDraftRequest request) {
         var guide = guideForUpdate(id);
+        if (request.getDraftVersion() != null && guide.getDraftVersion() != request.getDraftVersion()) {
+            throw new ApplicationException(HttpStatus.CONFLICT, ERROR_GROW_GUIDE_DRAFT_CHANGED);
+        }
         guide.setDraft(draftContent(request));
         guide.setDraftVersion(guide.getDraftVersion() + 1);
         return staffDetail(guide);
