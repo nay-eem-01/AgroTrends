@@ -240,7 +240,7 @@ public class BlogService {
         remove(findByIdWithException(id));
     }
 
-    Optional<Blog> findForModeration(Long id) {
+    Optional<Blog> findIncludingHiddenById(Long id) {
         return blogRepositories.findById(id);
     }
 
@@ -372,7 +372,7 @@ public class BlogService {
     }
 
     public Blog findByIdWithException(Long blogId) {
-        return findForModeration(blogId).orElseThrow(()->
+        return findIncludingHiddenById(blogId).orElseThrow(()->
                 new ApplicationException(HttpStatus.NOT_FOUND, ErrorCode.ERROR_BLOG_NOT_FOUND));
     }
 }

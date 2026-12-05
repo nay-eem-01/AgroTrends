@@ -201,12 +201,12 @@ public class QuestionService {
         remove(findIncludingHidden(id));
     }
 
-    Optional<Question> findForModeration(Long id) {
+    Optional<Question> findIncludingHiddenById(Long id) {
         return questionRepository.findById(id);
     }
 
     private Question findIncludingHidden(Long id) {
-        return findForModeration(id).orElseThrow(() ->
+        return findIncludingHiddenById(id).orElseThrow(() ->
                 new ApplicationException(HttpStatus.NOT_FOUND, ErrorCode.ERROR_QUESTION_NOT_FOUND));
     }
 

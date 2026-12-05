@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Service names and conflict message
+
+- Named shared post lookups for their visibility behavior. The draft conflict message now applies to either saving or publishing.
+
+---
+
 ## 2026-12-05 — PostgreSQL checks in CI
 
 - Backend verification now runs the Spring Boot integration tests with disposable PostgreSQL and pgvector before staging deployment. The workflow still runs deployment-script regression checks.
