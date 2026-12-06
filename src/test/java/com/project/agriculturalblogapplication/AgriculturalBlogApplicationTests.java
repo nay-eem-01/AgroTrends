@@ -1,5 +1,15 @@
 package com.project.agriculturalblogapplication;
 
+import com.project.agriculturalblogapplication.enums.GuideGroup;
+import com.project.agriculturalblogapplication.enums.GuideKind;
+import com.project.agriculturalblogapplication.enums.GuideLanguage;
+import com.project.agriculturalblogapplication.enums.GuideSetup;
+import com.project.agriculturalblogapplication.model.GuideFields;
+import com.project.agriculturalblogapplication.model.StepInput;
+import com.project.agriculturalblogapplication.model.request.CreateGrowGuideRequest;
+import com.project.agriculturalblogapplication.model.request.ImportGrowPlanRequest;
+import com.project.agriculturalblogapplication.model.request.SaveGrowGuideDraftRequest;
+import com.project.agriculturalblogapplication.model.request.SaveGrowPlanRequest;
 import com.project.agriculturalblogapplication.entities.Author;
 import com.project.agriculturalblogapplication.entities.ExpertBadge;
 import com.project.agriculturalblogapplication.entities.ReputationEvent;
@@ -12,7 +22,6 @@ import com.project.agriculturalblogapplication.entities.User;
 import com.project.agriculturalblogapplication.enums.AscOrDescType;
 import com.project.agriculturalblogapplication.enums.ReputationReason;
 import com.project.agriculturalblogapplication.exceptionHandler.ApplicationException;
-import com.project.agriculturalblogapplication.guides.GrowGuideModels;
 import com.project.agriculturalblogapplication.model.AgriInfo;
 import com.project.agriculturalblogapplication.model.response.ExpertSummaryResponse;
 import com.project.agriculturalblogapplication.model.response.QuestionResponse;
@@ -179,16 +188,16 @@ class AgriculturalBlogApplicationTests {
     @Test
     @Transactional
     void findsPublishedBanglaGuidesAndKeepsPersonalPlansOnTheirOriginalSteps() {
-        var draft = growGuides.createDraft(new GrowGuideModels.CreateGuide("fixture-chilli",
-                guideFixture("মরিচ", GrowGuideModels.Kind.PLANT, GrowGuideModels.GuideGroup.VEGETABLE, "morich")));
+        var draft = growGuides.createDraft(new CreateGrowGuideRequest("fixture-chilli",
+                guideFixture("মরিচ", GuideKind.PLANT, GuideGroup.VEGETABLE, "morich")));
         assertTrue(growGuides.guides(null, null, null, "morich", PageRequest.of(0, 20)).isEmpty());
         var published = growGuides.publish(draft.id(), draft.draftVersion());
         var original = growGuides.guide(draft.slug());
-        assertEquals("মরিচ", growGuides.guides(null, null, GrowGuideModels.Setup.BALCONY,
+        assertEquals("মরিচ", growGuides.guides(null, null, GuideSetup.BALCONY,
                 "MORICH", PageRequest.of(0, 20)).getContent().getFirst().title());
-        assertTrue(growGuides.guides(null, null, GrowGuideModels.Setup.SMALL_PLOT,
+        assertTrue(growGuides.guides(null, null, GuideSetup.SMALL_PLOT,
                 "মরিচ", PageRequest.of(0, 20)).isEmpty());
-        assertEquals(GrowGuideModels.Language.BN, original.guide().language());
+        assertEquals(GuideLanguage.BN, original.guide().language());
         assertEquals(published.publishedRevisionId(), original.revisionId());
 
         long owner = user("Guide owner").getId();
@@ -196,7 +205,7 @@ class AgriculturalBlogApplicationTests {
         entities.flush();
 
         long step = original.steps().getFirst().id();
-        var request = new GrowGuideModels.SavePlan(draft.slug(), original.version(), UUID.randomUUID(), "My plant");
+        var request = new SaveGrowPlanRequest(draft.slug(), original.version(), UUID.randomUUID(), "My plant");
         var plan = growGuides.save(owner, request);
         assertEquals(plan.id(), growGuides.save(owner, request).id());
         assertEquals(List.of(step), growGuides.complete(owner, plan.id(), step, true).completedSteps());
@@ -204,7 +213,7 @@ class AgriculturalBlogApplicationTests {
         assertEquals(List.of(), growGuides.complete(owner, plan.id(), step, false).completedSteps());
         growGuides.complete(owner, plan.id(), step, true);
 
-        var local = new GrowGuideModels.ImportPlan(UUID.randomUUID(), original.guide().id(), original.revisionId(), Set.of(step));
+        var local = new ImportGrowPlanRequest(UUID.randomUUID(), original.guide().id(), original.revisionId(), Set.of(step));
         var imported = growGuides.importPlan(owner, local);
         assertEquals(List.of(step), growGuides.plan(owner, imported.planId()).completedSteps());
         growGuides.complete(owner, imported.planId(), step, false);
@@ -215,7 +224,7 @@ class AgriculturalBlogApplicationTests {
         assertEquals(List.of(step), growGuides.plan(other, importedByOther.planId()).completedSteps());
 
         var nextDraft = growGuides.saveDraft(draft.id(),
-                guideFixture("টবে মরিচ", GrowGuideModels.Kind.PLANT, GrowGuideModels.GuideGroup.VEGETABLE, "chilli"));
+                guideFixture("টবে মরিচ", GuideKind.PLANT, GuideGroup.VEGETABLE, "chilli"));
         growGuides.publish(draft.id(), nextDraft.draftVersion());
         var versionTwo = growGuides.guide(draft.slug());
         assertEquals(2, versionTwo.version());
@@ -227,7 +236,7 @@ class AgriculturalBlogApplicationTests {
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApplicationException.class,
                 () -> growGuides.plan(other, plan.id())).getHttpStatus());
         assertEquals(HttpStatus.CONFLICT, assertThrows(ApplicationException.class, () -> growGuides.importPlan(owner,
-                new GrowGuideModels.ImportPlan(local.guestPlanId(), local.guideId(), local.revisionId(), Set.of()))).getHttpStatus());
+                new ImportGrowPlanRequest(local.getGuestPlanId(), local.getGuideId(), local.getRevisionId(), Set.of()))).getHttpStatus());
 
         growGuides.unpublish(draft.id());
         assertFalse(growGuides.available(draft.slug(), original.revisionId()));
@@ -239,13 +248,13 @@ class AgriculturalBlogApplicationTests {
                 () -> growGuides.plan(owner, plan.id())).getHttpStatus());
     }
 
-    private static GrowGuideModels.GuideDraft guideFixture(String title, GrowGuideModels.Kind kind,
-                                                          GrowGuideModels.GuideGroup group, String alias) {
-        return new GrowGuideModels.GuideDraft(new GrowGuideModels.GuideFields(
-                GrowGuideModels.Language.BN, kind, group, title, "পরীক্ষার নির্দেশিকা", null, List.of(alias),
-                Set.of(GrowGuideModels.Setup.BALCONY), null, null, null, List.of(), List.of(), null, null,
+    private static SaveGrowGuideDraftRequest guideFixture(String title, GuideKind kind,
+                                                          GuideGroup group, String alias) {
+        return new SaveGrowGuideDraftRequest(new GuideFields(
+                GuideLanguage.BN, kind, group, title, "পরীক্ষার নির্দেশিকা", null, List.of(alias),
+                Set.of(GuideSetup.BALCONY), null, null, null, List.of(), List.of(), null, null,
                 List.of(), List.of(), null),
-                List.of(new GrowGuideModels.StepInput("টব দেখুন", "পরীক্ষার ধাপ।")));
+                List.of(new StepInput("টব দেখুন", "পরীক্ষার ধাপ।")));
     }
 
     private void expert(User user, Category category, int points) {

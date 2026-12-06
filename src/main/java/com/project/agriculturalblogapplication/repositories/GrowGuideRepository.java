@@ -1,5 +1,17 @@
 package com.project.agriculturalblogapplication.repositories;
 
+import com.project.agriculturalblogapplication.enums.GuideGroup;
+import com.project.agriculturalblogapplication.enums.GuideKind;
+import com.project.agriculturalblogapplication.enums.GuideSetup;
+import com.project.agriculturalblogapplication.model.GuideFields;
+import com.project.agriculturalblogapplication.model.StepInput;
+import com.project.agriculturalblogapplication.model.response.GroupSummary;
+import com.project.agriculturalblogapplication.model.response.GuideDraft;
+import com.project.agriculturalblogapplication.model.response.GuideStep;
+import com.project.agriculturalblogapplication.model.response.GuideSummary;
+import com.project.agriculturalblogapplication.model.response.PlanSummary;
+import com.project.agriculturalblogapplication.model.response.StaffGuideSummary;
+import com.project.agriculturalblogapplication.model.response.StaffRevision;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.project.agriculturalblogapplication.guides.GrowGuideModels.*;
 
 @Repository
 @RequiredArgsConstructor
@@ -50,7 +61,7 @@ public class GrowGuideRepository {
     public record SavedPlan(long id, String name, long revisionId, List<Long> importedSteps) {}
     public record EditorialGuide(long id, String slug, Long publishedRevisionId, long draftVersion, GuideDraft draft) {}
 
-    public Page<GuideSummary> publicGuides(Kind kind, GuideGroup group, Setup setup, String query, Pageable page) {
+    public Page<GuideSummary> publicGuides(GuideKind kind, GuideGroup group, GuideSetup setup, String query, Pageable page) {
         var filters = Map.of("kind", enumName(kind), "group", enumName(group), "setup", enumName(setup), "q", query);
         var rows = jdbc.sql("""
                 SELECT g.id AS guide_id, g.slug, r.fields
@@ -65,7 +76,7 @@ public class GrowGuideRepository {
 
     public List<GroupSummary> publicGroups() {
         return jdbc.sql("SELECT DISTINCT r.fields->>'kind' AS kind, r.fields->>'group' AS guide_group " + PUBLISHED)
-                .query((rs, index) -> new GroupSummary(Kind.valueOf(rs.getString("kind")),
+                .query((rs, index) -> new GroupSummary(GuideKind.valueOf(rs.getString("kind")),
                         GuideGroup.valueOf(rs.getString("guide_group")))).list();
     }
 

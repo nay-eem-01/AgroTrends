@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Put Grow Guides requests, responses and enums in the standard packages | ✅ |
 | Extend the catalog, guest checklists and staff publishing for Phase 1 | Implemented on the feature branch |
 | Publish a data-driven guide catalog with plant-specific conditions and steps | Implemented |
 | Save private versioned plans and persist checklist progress | Implemented |
