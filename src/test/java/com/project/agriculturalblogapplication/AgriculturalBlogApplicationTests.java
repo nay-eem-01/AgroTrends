@@ -34,6 +34,7 @@ import com.project.agriculturalblogapplication.service.FollowService;
 import com.project.agriculturalblogapplication.service.GrowGuideService;
 import com.project.agriculturalblogapplication.service.QuestionService;
 import jakarta.persistence.EntityManager;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -79,7 +80,10 @@ class AgriculturalBlogApplicationTests {
     private GrowGuideService growGuides;
 
     @Test
-    void contextLoads() {
+    void bootsWithTheExistingGuidesFlywayHistory(@Autowired Flyway flyway) {
+        assertEquals("grow_guides", flyway.getConfiguration().getDefaultSchema());
+        assertEquals(0, flyway.info().pending().length);
+        assertEquals("3", flyway.info().current().getVersion().getVersion());
     }
 
     @Test
