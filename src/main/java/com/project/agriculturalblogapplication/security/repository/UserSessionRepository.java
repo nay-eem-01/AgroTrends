@@ -1,6 +1,6 @@
 package com.project.agriculturalblogapplication.security.repository;
 
-import com.project.agriculturalblogapplication.security.entites.UserSession;
+import com.project.agriculturalblogapplication.entities.UserSession;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
