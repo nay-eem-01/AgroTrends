@@ -35,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -200,8 +201,12 @@ public class QuestionService {
         remove(findIncludingHidden(id));
     }
 
+    Optional<Question> findIncludingHiddenById(Long id) {
+        return questionRepository.findById(id);
+    }
+
     private Question findIncludingHidden(Long id) {
-        return questionRepository.findById(id).orElseThrow(() ->
+        return findIncludingHiddenById(id).orElseThrow(() ->
                 new ApplicationException(HttpStatus.NOT_FOUND, ErrorCode.ERROR_QUESTION_NOT_FOUND));
     }
 

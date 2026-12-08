@@ -2,7 +2,7 @@ package com.project.agriculturalblogapplication.security;
 
 import com.project.agriculturalblogapplication.security.jwt.JwtAuthenticationFilter;
 import com.project.agriculturalblogapplication.security.jwt.JwtUtil;
-import com.project.agriculturalblogapplication.security.entites.UserSession;
+import com.project.agriculturalblogapplication.entities.UserSession;
 import com.project.agriculturalblogapplication.security.service.CustomUserDetailService;
 import com.project.agriculturalblogapplication.security.service.CustomUserDetails;
 import com.project.agriculturalblogapplication.security.service.UserSessionService;

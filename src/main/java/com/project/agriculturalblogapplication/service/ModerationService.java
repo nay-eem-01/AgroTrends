@@ -21,7 +21,6 @@ import com.project.agriculturalblogapplication.repositories.ReportRepository;
 import com.project.agriculturalblogapplication.security.service.AuthorizationService;
 import com.project.agriculturalblogapplication.util.CommonUtils;
 import com.project.agriculturalblogapplication.util.SafeHtml;
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.AuditorAware;
@@ -65,8 +64,6 @@ public class ModerationService {
     private final ApplicationEventPublisher eventPublisher;
 
     private final UserService userService;
-
-    private final EntityManager entityManager;
 
     private final AuditorAware<String> auditorAware;
 
@@ -176,28 +173,27 @@ public class ModerationService {
     private record Post(Object entity, String snapshot, Long authorId, NotificationTarget link, Long linkId) {
     }
 
-    // Looked up with find (null, not an exception): an exception out of another transactional service would mark this
-    // transaction rollback-only. Hidden posts are found too, unlike through the services.
+    // A post may already be gone. The owning services include hidden posts in these lookups.
     private Post load(ReportTarget type, Long id) {
         return switch (type) {
             case BLOG -> {
-                Blog blog = entityManager.find(Blog.class, id);
+                Blog blog = blogService.findIncludingHiddenById(id).orElse(null);
                 yield blog == null ? null : new Post(blog, blog.getTitle() + "\n\n" + SafeHtml.plainText(blog.getContent()),
                         blog.getAuthor().getUser().getId(), NotificationTarget.BLOG, id);
             }
             case QUESTION -> {
-                Question question = entityManager.find(Question.class, id);
+                Question question = questionService.findIncludingHiddenById(id).orElse(null);
                 yield question == null ? null : new Post(question,
                         question.getTitle() + "\n\n" + SafeHtml.plainText(question.getContent()),
                         question.getUser().getId(), NotificationTarget.QUESTION, id);
             }
             case ANSWER -> {
-                Answer answer = entityManager.find(Answer.class, id);
+                Answer answer = answerService.findIncludingHiddenById(id).orElse(null);
                 yield answer == null ? null : new Post(answer, SafeHtml.plainText(answer.getContent()),
                         answer.getUser().getId(), NotificationTarget.QUESTION, answer.getQuestion().getId());
             }
             case COMMENT -> {
-                Comment comment = entityManager.find(Comment.class, id);
+                Comment comment = commentService.findIncludingHiddenById(id).orElse(null);
                 yield comment == null ? null : new Post(comment, comment.getCommentContent(),
                         comment.getUser().getId(), NotificationTarget.BLOG, comment.getBlog().getId());
             }

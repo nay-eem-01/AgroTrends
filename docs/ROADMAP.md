@@ -8,11 +8,33 @@ gets split here first.
 
 **Legend:** ✅ done · 🔄 in progress · ⬜ not started · ⏸ deferred / needs the owner
 
-**Progress:** 117 of 126 steps done
+**Progress:** 118 of 128 steps done
 
 **Launch scope (decided 2026-10-13):** Phases 4–8 must all be done before the public launch. Order of work:
 5 → 6 → 7 → 8 → 4 (deploy) → live test → launch. Nothing is deployed until Phases 5–8 are done. After launch, the
 8-week test decides what comes from **Later** (see `docs/PLAN.md` §6).
+
+---
+
+## Grow Guides
+
+| Step | Status |
+|---|---|
+| Run Grow Guides PostgreSQL tests in CI | ✅ |
+| Use one in-process notification publisher | ✅ |
+| Remove direct EntityManager reads from moderation and launch metrics | ✅ |
+| Put the session JPA entity in the standard package | ✅ |
+| Move image reference SQL to Spring Data | ✅ |
+| Reject stale editorial draft saves | ✅ |
+| Replace Grow Guides JDBC with Spring Data JPA | ✅ |
+| Use the application JPA setup and seed the catalog on an empty database | ✅ |
+| Publish the 100-guide launch catalog | 92 additional drafts ready for editorial review |
+| Delete guides from the dashboard and preserve saved checklists | ✅ |
+| Put Grow Guides requests, responses and enums in the standard packages | ✅ |
+| Document the Maven modular monolith extraction and dependencies | ✅ |
+| Extend the catalog, guest checklists and staff publishing for Phase 1 | Implemented on the feature branch |
+| Publish a data-driven guide catalog with plant-specific conditions and steps | Implemented |
+| Save private versioned plans and persist checklist progress | Implemented |
 
 ---
 
@@ -230,7 +252,7 @@ The old `feature/kafka-impl` branch can be deleted.
 
 | # | Step | Status |
 |---|---|---|
-| 8.1a | `NotificationPublisher` interface, transport chosen by `app.notifications.transport` (`spring` = after-commit Spring events; a broker later is config + one class); `Notification` rows; triggers: answer on your question, your answer accepted, AI answer on your question reviewed | ✅ |
+| 8.1a | After-commit Spring events; `Notification` rows; triggers: answer on your question, your answer accepted, AI answer on your question reviewed | ✅ |
 | 8.1b | Triggers: new review item in your topic, application decided, reply to your comment | ✅ |
 | 8.2 | `/api/notifications` for the caller only: list, unread count, mark one / all read | ✅ |
 | 8.3 | Reports: `POST /api/reports` (blog, question, answer, AI answer, comment, user; reason); one per user per target | ✅ |

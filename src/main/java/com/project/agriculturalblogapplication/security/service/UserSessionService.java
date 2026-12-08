@@ -1,6 +1,6 @@
 package com.project.agriculturalblogapplication.security.service;
 
-import com.project.agriculturalblogapplication.security.entites.UserSession;
+import com.project.agriculturalblogapplication.entities.UserSession;
 import com.project.agriculturalblogapplication.security.model.request.CreateUserSessionRequest;
 import com.project.agriculturalblogapplication.security.repository.UserSessionRepository;
 import com.project.agriculturalblogapplication.constatnt.SecurityConstants;

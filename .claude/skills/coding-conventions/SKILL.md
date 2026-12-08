@@ -34,6 +34,15 @@ Single module, base package `com.project.agriculturalblogapplication`:
 Layering is controller -> service -> repository -> entity. A controller never touches a repository.
 A service may call another service, never another service's repository.
 
+- Put business decisions and transactions in the service. Keep controllers to HTTP binding, validation,
+  delegation and response wrapping.
+- Use inherited or derived Spring Data repository methods first. Write a custom query when those methods
+  cannot express the required database operation.
+- Map relationships from child to parent with lazy `@ManyToOne`. Fetch children explicitly through their
+  repository when a use case needs them.
+- Keep HTTP input and output in `model.request` and `model.response`. Use existing `common` and `util`
+  helpers for shared behavior.
+
 ## Lombok - no hand-written boilerplate
 
 - Entities and request DTOs: class-level `@Getter @Setter` (+ `@NoArgsConstructor`). **Never `@Data` on a
