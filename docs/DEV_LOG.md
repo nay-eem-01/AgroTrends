@@ -5,6 +5,14 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — Grow Guides persistence
+
+- Mapped Guides, revisions, steps, plans and progress as JPA entities. Spring Data repositories handle reads and writes. The PostgreSQL upsert still guards against duplicate concurrent plan requests.
+- Flyway owns Guides table definitions and ID generation. Hibernate continues updating the legacy public schema. The mappings use the existing database-generated and composite IDs.
+- A user can retry an existing save after the guide is unpublished and receive their original plan.
+
+---
+
 ## 2026-12-05 — Grow Guides startup
 
 - Removed the Guides-only Java migration runner and use Spring Boot’s Flyway startup with the existing Guides history. V1–V3 remain compatible with databases that already ran them.

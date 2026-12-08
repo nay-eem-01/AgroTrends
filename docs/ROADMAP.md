@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Replace Grow Guides JDBC with Spring Data JPA | ✅ |
 | Use Spring Boot Flyway startup for the Guides schema | ✅ |
 | Put Grow Guides requests, responses and enums in the standard packages | ✅ |
 | Extend the catalog, guest checklists and staff publishing for Phase 1 | Implemented on the feature branch |
