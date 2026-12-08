@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-05 — PostgreSQL checks in CI
+
+- Backend verification now runs the Spring Boot integration tests with disposable PostgreSQL and pgvector before staging deployment. The workflow still runs deployment-script regression checks.
+
+---
+
 ## 2026-12-05 — Notification publisher
 
 - Use the existing after-commit Spring events directly. Removed the transport setting and its single implementation interface.
