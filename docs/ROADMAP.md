@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Use one in-process notification publisher | ✅ |
 | Remove direct EntityManager reads from moderation and launch metrics | ✅ |
 | Put the session JPA entity in the standard package | ✅ |
 | Move image reference SQL to Spring Data | ✅ |
@@ -247,7 +248,7 @@ The old `feature/kafka-impl` branch can be deleted.
 
 | # | Step | Status |
 |---|---|---|
-| 8.1a | `NotificationPublisher` interface, transport chosen by `app.notifications.transport` (`spring` = after-commit Spring events; a broker later is config + one class); `Notification` rows; triggers: answer on your question, your answer accepted, AI answer on your question reviewed | ✅ |
+| 8.1a | After-commit Spring events; `Notification` rows; triggers: answer on your question, your answer accepted, AI answer on your question reviewed | ✅ |
 | 8.1b | Triggers: new review item in your topic, application decided, reply to your comment | ✅ |
 | 8.2 | `/api/notifications` for the caller only: list, unread count, mark one / all read | ✅ |
 | 8.3 | Reports: `POST /api/reports` (blog, question, answer, AI answer, comment, user; reason); one per user per target | ✅ |
