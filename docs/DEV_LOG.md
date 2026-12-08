@@ -5,6 +5,12 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-08 · Grow Guide launch drafts
+
+- Wrote 92 additional Bangla guides with checklists and sources for [editorial review](GROW_GUIDES_REVIEW_92.md). The draft file stays outside the startup catalog.
+
+---
+
 ## 2026-12-08 · Grow Guides startup and dashboard deletion
 
 - Replaced the prototype upgrade chain with the application's normal JPA table setup and a transactional startup catalog load. The bundled file contains the eight existing Bangla starter guides. The 100-guide catalog still needs content.
