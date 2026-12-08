@@ -1,15 +1,16 @@
 package com.project.agriculturalblogapplication;
 
+import com.project.agriculturalblogapplication.config.GrowGuideCatalogLoader;
 import com.project.agriculturalblogapplication.enums.GuideGroup;
 import com.project.agriculturalblogapplication.enums.GuideKind;
 import com.project.agriculturalblogapplication.enums.GuideLanguage;
 import com.project.agriculturalblogapplication.enums.GuideSetup;
 import com.project.agriculturalblogapplication.model.GuideFields;
-import com.project.agriculturalblogapplication.model.StepInput;
 import com.project.agriculturalblogapplication.model.request.CreateGrowGuideRequest;
 import com.project.agriculturalblogapplication.model.request.ImportGrowPlanRequest;
 import com.project.agriculturalblogapplication.model.request.SaveGrowGuideDraftRequest;
 import com.project.agriculturalblogapplication.model.request.SaveGrowPlanRequest;
+import com.project.agriculturalblogapplication.model.request.StepInput;
 import com.project.agriculturalblogapplication.entities.Author;
 import com.project.agriculturalblogapplication.entities.ExpertBadge;
 import com.project.agriculturalblogapplication.entities.ReputationEvent;
@@ -36,7 +37,6 @@ import com.project.agriculturalblogapplication.service.GrowGuideService;
 import com.project.agriculturalblogapplication.service.LaunchMetricsService;
 import com.project.agriculturalblogapplication.service.QuestionService;
 import jakarta.persistence.EntityManager;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,6 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -87,10 +88,16 @@ class AgriculturalBlogApplicationTests {
     private GrowGuideService growGuides;
 
     @Test
-    void bootsWithTheExistingGuidesFlywayHistory(@Autowired Flyway flyway) {
-        assertEquals("grow_guides", flyway.getConfiguration().getDefaultSchema());
-        assertEquals(0, flyway.info().pending().length);
-        assertEquals("3", flyway.info().current().getVersion().getVersion());
+    void loadsThePublishedCatalogOnce(@Autowired GrowGuideCatalogLoader loader) {
+        var catalog = growGuides.guides(null, null, null, null, PageRequest.of(0, 20));
+        assertTrue(catalog.getTotalElements() >= 8);
+        var chilli = growGuides.guide("chilli");
+
+        loader.load();
+
+        assertEquals(catalog.getTotalElements(),
+                growGuides.guides(null, null, null, null, PageRequest.of(0, 20)).getTotalElements());
+        assertEquals(chilli, growGuides.guide("chilli"));
     }
 
     @Test
@@ -205,20 +212,21 @@ class AgriculturalBlogApplicationTests {
     @Test
     @Transactional
     void findsPublishedBanglaGuidesAndKeepsPersonalPlansOnTheirOriginalSteps() {
+        String alias = UUID.randomUUID().toString();
         var draft = growGuides.createDraft(new CreateGrowGuideRequest("fixture-chilli",
-                guideFixture("মরিচ", GuideKind.PLANT, GuideGroup.VEGETABLE, "morich")));
-        assertTrue(growGuides.guides(null, null, null, "morich", PageRequest.of(0, 20)).isEmpty());
+                guideFixture("মরিচ", GuideKind.PLANT, GuideGroup.VEGETABLE, alias)));
+        assertTrue(growGuides.guides(null, null, null, alias, PageRequest.of(0, 20)).isEmpty());
         assertTrue(growGuides.staffGuides(PageRequest.of(0, 1)).getTotalElements() > 1);
         assertEquals("মরিচ", growGuides.staffGuides(PageRequest.of(0, 1)).getContent().getFirst().title());
         var published = growGuides.publish(draft.id(), draft.draftVersion());
         var original = growGuides.guide(draft.slug());
         assertEquals("মরিচ", growGuides.guides(null, null, GuideSetup.BALCONY,
-                "MORICH", PageRequest.of(0, 20)).getContent().getFirst().title());
+                alias.toUpperCase(Locale.ROOT), PageRequest.of(0, 20)).getContent().getFirst().title());
         assertTrue(growGuides.guides(null, null, GuideSetup.SMALL_PLOT,
-                "মরিচ", PageRequest.of(0, 20)).isEmpty());
+                alias, PageRequest.of(0, 20)).isEmpty());
         assertEquals(GuideLanguage.BN, original.guide().language());
         assertEquals(1, growGuides.guides(GuideKind.PLANT, GuideGroup.VEGETABLE, GuideSetup.BALCONY,
-                "MORICH", PageRequest.of(0, 1)).getTotalElements());
+                alias.toUpperCase(Locale.ROOT), PageRequest.of(0, 1)).getTotalElements());
         assertTrue(growGuides.groups().stream().anyMatch(group -> group.group() == GuideGroup.VEGETABLE));
         assertEquals(published.publishedRevisionId(), original.revisionId());
 
@@ -279,6 +287,37 @@ class AgriculturalBlogApplicationTests {
 
     @Test
     @Transactional
+    void publishesEditsToNewReadersAndKeepsSavedPlansAfterDashboardDeletion() {
+        var draft = growGuides.createDraft(new CreateGrowGuideRequest("dashboard-guide",
+                guideFixture("Original checklist", GuideKind.PLANT, GuideGroup.HERB, "mint")));
+        growGuides.publish(draft.id(), draft.draftVersion());
+        var original = growGuides.guide(draft.slug());
+        long owner = user("Guide follower").getId();
+        long reader = user("New guide reader").getId();
+        var saved = growGuides.save(owner, new SaveGrowPlanRequest(draft.slug(), 1, UUID.randomUUID(), null));
+        long completed = original.steps().getFirst().id();
+        growGuides.complete(owner, saved.id(), completed, true);
+
+        var edit = growGuides.saveDraft(draft.id(), guideFixture("Updated checklist", GuideKind.PLANT, GuideGroup.HERB, "mint"));
+        growGuides.publish(draft.id(), edit.draftVersion());
+        assertEquals("Updated checklist", growGuides.guide(draft.slug()).content().title());
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ApplicationException.class,
+                () -> growGuides.save(reader, new SaveGrowPlanRequest(draft.slug(), 1, UUID.randomUUID(), null))).getHttpStatus());
+        var current = growGuides.save(reader, new SaveGrowPlanRequest(draft.slug(), 2, UUID.randomUUID(), null));
+        assertEquals("Updated checklist", current.guide().content().title());
+
+        growGuides.delete(draft.id());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApplicationException.class,
+                () -> growGuides.guide(draft.slug())).getHttpStatus());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApplicationException.class,
+                () -> growGuides.staffGuide(draft.id())).getHttpStatus());
+        var existing = growGuides.plan(owner, saved.id());
+        assertEquals(original.revisionId(), existing.guide().revisionId());
+        assertEquals(List.of(completed), existing.completedSteps());
+    }
+
+    @Test
+    @Transactional
     void rejectsDraftSaveFromAnOlderEditorVersion() {
         var request = guideFixture("Original", GuideKind.PLANT, GuideGroup.HERB, "mint");
         var draft = growGuides.createDraft(new CreateGrowGuideRequest("stale-editor", request));
@@ -323,13 +362,13 @@ class AgriculturalBlogApplicationTests {
         } finally {
             transactions.executeWithoutResult(status -> {
                 jdbc.update("DELETE FROM public.users WHERE id = ?", owner);
-                jdbc.update("UPDATE grow_guides.guide SET published_revision_id = NULL WHERE id = ?", draft.id());
+                jdbc.update("UPDATE grow_guide SET published_revision_id = NULL WHERE id = ?", draft.id());
                 jdbc.update("""
-                        DELETE FROM grow_guides.step WHERE revision_id IN
-                        (SELECT id FROM grow_guides.revision WHERE guide_id = ?)
+                        DELETE FROM grow_guide_step WHERE revision_id IN
+                        (SELECT id FROM grow_guide_revision WHERE guide_id = ?)
                         """, draft.id());
-                jdbc.update("DELETE FROM grow_guides.revision WHERE guide_id = ?", draft.id());
-                jdbc.update("DELETE FROM grow_guides.guide WHERE id = ?", draft.id());
+                jdbc.update("DELETE FROM grow_guide_revision WHERE guide_id = ?", draft.id());
+                jdbc.update("DELETE FROM grow_guide WHERE id = ?", draft.id());
             });
         }
     }

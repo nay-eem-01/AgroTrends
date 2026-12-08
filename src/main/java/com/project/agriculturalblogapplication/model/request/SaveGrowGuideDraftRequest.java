@@ -1,7 +1,6 @@
 package com.project.agriculturalblogapplication.model.request;
 
 import com.project.agriculturalblogapplication.model.GuideFields;
-import com.project.agriculturalblogapplication.model.StepInput;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

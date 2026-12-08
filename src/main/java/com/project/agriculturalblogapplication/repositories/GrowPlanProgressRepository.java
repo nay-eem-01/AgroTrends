@@ -1,14 +1,17 @@
 package com.project.agriculturalblogapplication.repositories;
 
 import com.project.agriculturalblogapplication.entities.GrowPlanProgress;
-import com.project.agriculturalblogapplication.entities.GrowPlanProgressId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
-public interface GrowPlanProgressRepository extends JpaRepository<GrowPlanProgress, GrowPlanProgressId> {
+public interface GrowPlanProgressRepository extends JpaRepository<GrowPlanProgress, Long> {
 
-    @Query("SELECT p.id.stepId FROM GrowPlanProgress p WHERE p.id.planId = :planId ORDER BY p.id.stepId")
+    boolean existsByPlanIdAndStepId(long planId, long stepId);
+
+    void deleteByPlanIdAndStepId(long planId, long stepId);
+
+    @Query("SELECT p.step.id FROM GrowPlanProgress p WHERE p.plan.id = :planId ORDER BY p.step.id")
     List<Long> findCompletedStepIds(long planId);
 }
