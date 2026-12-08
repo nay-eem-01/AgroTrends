@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Move image reference SQL to Spring Data | ✅ |
 | Reject stale editorial draft saves | ✅ |
 | Replace Grow Guides JDBC with Spring Data JPA | ✅ |
 | Use Spring Boot Flyway startup for the Guides schema | ✅ |
