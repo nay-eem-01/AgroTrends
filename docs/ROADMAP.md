@@ -8,7 +8,7 @@ gets split here first.
 
 **Legend:** ✅ done · 🔄 in progress · ⬜ not started · ⏸ deferred / needs the owner
 
-**Progress:** 117 of 126 steps done
+**Progress:** 118 of 128 steps done
 
 **Launch scope (decided 2026-10-13):** Phases 4–8 must all be done before the public launch. Order of work:
 5 → 6 → 7 → 8 → 4 (deploy) → live test → launch. Nothing is deployed until Phases 5–8 are done. After launch, the
@@ -27,7 +27,9 @@ gets split here first.
 | Move image reference SQL to Spring Data | ✅ |
 | Reject stale editorial draft saves | ✅ |
 | Replace Grow Guides JDBC with Spring Data JPA | ✅ |
-| Use Spring Boot Flyway startup for the Guides schema | ✅ |
+| Use the application JPA setup and seed the catalog on an empty database | ✅ |
+| Publish the 100-guide launch catalog | Pending catalog content |
+| Delete guides from the dashboard and preserve saved checklists | ✅ |
 | Put Grow Guides requests, responses and enums in the standard packages | ✅ |
 | Document the Maven modular monolith extraction and dependencies | ✅ |
 | Extend the catalog, guest checklists and staff publishing for Phase 1 | Implemented on the feature branch |

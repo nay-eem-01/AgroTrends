@@ -5,6 +5,15 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-08 · Grow Guides startup and dashboard deletion
+
+- Replaced the prototype upgrade chain with the application's normal JPA table setup and a transactional startup catalog load. The bundled file contains the eight existing Bangla starter guides. The 100-guide catalog still needs content.
+- Dashboard deletion removes a guide from public and staff lists and preserves saved checklists. New saves use the current published revision. If an edit was published after a reader opened the page, a stale save returns 409 and asks them to reload.
+- Guide entities map relationships from child to parent and use the shared audit fields. Staff lists and progress writes use Spring Data methods. Catalog search, counts, and the startup lock use custom queries.
+- The former guide schemas and their data are separate from the new tables. See [Grow Guides startup](GROW_GUIDES_MIGRATION.md).
+
+---
+
 ## 2026-12-05 — Modular monolith research
 
 - Documented the Maven layout, module dependencies, and verification steps for extracting Grow Guides first. See the [modular monolith study](research/agrotrends-modular-monolith.md).

@@ -81,6 +81,13 @@ public class AdminGrowGuideController {
         return response("Guide published.", guides.publish(id, request.getDraftVersion()));
     }
 
+    @DeleteMapping("/{id}")
+    @Operation(operationId = "deleteGrowGuide", summary = "Delete a guide from the dashboard and public catalog")
+    public ResponseEntity<HttpResponse> delete(@PathVariable long id) {
+        guides.delete(id);
+        return HttpResponse.getResponseEntity(true, "Guide deleted.");
+    }
+
     @PostMapping("/{id}/unpublish")
     @Operation(operationId = "unpublishGrowGuide", summary = "Remove a guide from the public catalog")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = StaffGuide.class)))

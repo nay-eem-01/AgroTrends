@@ -1,7 +1,3 @@
--- Editorial starting drafts. Publishing still requires an authorized editor.
-INSERT INTO grow_guides.guide AS guide (slug, draft)
-SELECT slug, draft
-FROM jsonb_to_recordset($launch_drafts$
 [
   {
     "slug": "chilli",
@@ -331,6 +327,3 @@ FROM jsonb_to_recordset($launch_drafts$
     }
   }
 ]
-$launch_drafts$::jsonb) AS content(slug text, draft jsonb)
-ON CONFLICT (slug) DO UPDATE SET draft = EXCLUDED.draft, draft_version = guide.draft_version + 1
-WHERE guide.draft IS NULL;

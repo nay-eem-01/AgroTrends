@@ -13,30 +13,20 @@ import java.util.Optional;
 public interface GrowGuideRepository extends JpaRepository<GrowGuide, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<GrowGuide> findForUpdateById(Long id);
+    Optional<GrowGuide> findForUpdateByIdAndDeletedAtIsNull(Long id);
 
-    @Lock(LockModeType.PESSIMISTIC_READ)
-    Optional<GrowGuide> findForReadByIdAndPublishedRevisionIdIsNotNull(Long id);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<GrowGuide> findForUpdateBySlug(String slug);
 
-    @Lock(LockModeType.PESSIMISTIC_READ)
-    Optional<GrowGuide> findForReadBySlugAndPublishedRevisionIdIsNotNull(String slug);
+    Optional<GrowGuide> findByIdAndDeletedAtIsNull(long id);
 
-    @Query(value = """
-            SELECT g.id AS id, g.slug AS slug, g.published_revision_id AS "publishedRevisionId",
-                   g.draft IS NOT NULL AS "hasDraft",
-                   coalesce(g.draft->'fields'->>'title', latest.fields->>'title', g.slug) AS title
-            FROM grow_guides.guide g
-            LEFT JOIN LATERAL (SELECT r.fields FROM grow_guides.revision r WHERE r.guide_id = g.id
-                               ORDER BY r.version DESC LIMIT 1) latest ON true
-            ORDER BY g.id DESC
-            """, countQuery = "SELECT count(*) FROM grow_guides.guide", nativeQuery = true)
-    Page<StaffGuideRow> findStaffGuides(Pageable page);
+    Optional<GrowGuide> findBySlugAndPublishedRevisionIsNotNull(String slug);
 
-    interface StaffGuideRow {
-        long getId();
-        String getSlug();
-        String getTitle();
-        Long getPublishedRevisionId();
-        boolean getHasDraft();
-    }
+    Page<GrowGuide> findByDeletedAtIsNullOrderByIdDesc(Pageable page);
+
+    boolean existsBy();
+
+    // A database lock covers the empty check and insert across simultaneous application starts.
+    @Query(value = "SELECT CAST(pg_advisory_xact_lock(60420261204) AS text)", nativeQuery = true)
+    String lockCatalogSeed();
 }
