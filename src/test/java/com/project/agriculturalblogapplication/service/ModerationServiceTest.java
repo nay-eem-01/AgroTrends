@@ -19,7 +19,6 @@ import com.project.agriculturalblogapplication.notification.NotificationPublishe
 import com.project.agriculturalblogapplication.repositories.ReportRepository;
 import com.project.agriculturalblogapplication.security.service.AuthorizationService;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
 import org.mockito.InOrder;
 import org.springframework.http.HttpStatus;
 
@@ -51,13 +50,12 @@ class ModerationServiceTest {
     private final ReviewService reviewService = mock(ReviewService.class);
     private final NotificationPublisher notifications = mock(NotificationPublisher.class);
     private final UserService userService = mock(UserService.class);
-    private final EntityManager entityManager = mock(EntityManager.class);
     private final DocumentService documentService = mock(DocumentService.class);
     private final AuthorizationService authorization = mock(AuthorizationService.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final ModerationService moderation = new ModerationService(repository, blogService, questionService,
             answerService, commentService, reviewService, documentService, notifications, events, userService,
-            entityManager, () -> Optional.of("mod@agrotrends.test"), authorization);
+            () -> Optional.of("mod@agrotrends.test"), authorization);
 
     @Test
     void removingAnAnswerSnapshotsItClosesItsReportsDeletesItAndTellsTheAuthor() {
@@ -68,7 +66,7 @@ class ModerationServiceTest {
         answer.setUser(user(30L));
         answer.setQuestion(question);
         answer.setContent("<p>Spray <b>500 ml</b> per litre.</p>");
-        when(entityManager.find(Answer.class, 8L)).thenReturn(answer);
+        when(answerService.findForModeration(8L)).thenReturn(Optional.of(answer));
 
         moderation.removeContent(1L, LANG);
 
@@ -122,7 +120,7 @@ class ModerationServiceTest {
     @Test
     void reachingTheThresholdHidesAQuestionKeepsItsTextAndTellsTheAuthor() {
         Question question = question(4L, 30L);
-        when(entityManager.find(Question.class, 4L)).thenReturn(question);
+        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question));
 
         moderation.hideForReview(ReportTarget.QUESTION, 4L);
 
@@ -135,7 +133,7 @@ class ModerationServiceTest {
 
     @Test
     void anAuthorWhoseOwnReportTippedTheThresholdIsNotNotified() {
-        when(entityManager.find(Question.class, 4L)).thenReturn(question(4L, 30L));
+        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question(4L, 30L)));
         when(authorization.signedInUserId()).thenReturn(Optional.of(30L));
 
         moderation.hideForReview(ReportTarget.QUESTION, 4L);
@@ -147,7 +145,7 @@ class ModerationServiceTest {
     void anAlreadyHiddenPostIsNotHiddenOrAnnouncedAgain() {
         Question question = question(4L, 30L);
         question.setHidden(true);
-        when(entityManager.find(Question.class, 4L)).thenReturn(question);
+        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question));
 
         moderation.hideForReview(ReportTarget.QUESTION, 4L);
 
@@ -164,7 +162,7 @@ class ModerationServiceTest {
         Author author = new Author();
         author.setUser(user(30L));
         blog.setAuthor(author);
-        when(entityManager.find(Blog.class, 6L)).thenReturn(blog);
+        when(blogService.findForModeration(6L)).thenReturn(Optional.of(blog));
 
         moderation.hideForReview(ReportTarget.BLOG, 6L);
         assertEquals(BlogStatus.HIDDEN, blog.getStatus());
@@ -184,7 +182,7 @@ class ModerationServiceTest {
     void dismissingAPostThatWasNeverHiddenClosesItsReportsQuietly() {
         report(ReportTarget.QUESTION, 4L, ReportStatus.OPEN);
         when(repository.dismissAllOpen(eq(ReportTarget.QUESTION), eq(4L), any(), any())).thenReturn(1);
-        when(entityManager.find(Question.class, 4L)).thenReturn(question(4L, 30L));
+        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question(4L, 30L)));
 
         moderation.dismiss(1L, LANG);
 
@@ -232,7 +230,7 @@ class ModerationServiceTest {
         question.setTitle("T");
         question.setContent("x".repeat(5000));
         question.setUser(user(30L));
-        when(entityManager.find(Question.class, 4L)).thenReturn(question);
+        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question));
 
         moderation.removeContent(1L, LANG);
 

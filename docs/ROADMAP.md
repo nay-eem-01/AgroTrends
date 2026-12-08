@@ -20,6 +20,7 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Remove direct EntityManager reads from moderation and launch metrics | ✅ |
 | Put the session JPA entity in the standard package | ✅ |
 | Move image reference SQL to Spring Data | ✅ |
 | Reject stale editorial draft saves | ✅ |
