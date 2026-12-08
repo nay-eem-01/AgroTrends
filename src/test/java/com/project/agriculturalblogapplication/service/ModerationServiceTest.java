@@ -66,7 +66,7 @@ class ModerationServiceTest {
         answer.setUser(user(30L));
         answer.setQuestion(question);
         answer.setContent("<p>Spray <b>500 ml</b> per litre.</p>");
-        when(answerService.findForModeration(8L)).thenReturn(Optional.of(answer));
+        when(answerService.findIncludingHiddenById(8L)).thenReturn(Optional.of(answer));
 
         moderation.removeContent(1L, LANG);
 
@@ -120,7 +120,7 @@ class ModerationServiceTest {
     @Test
     void reachingTheThresholdHidesAQuestionKeepsItsTextAndTellsTheAuthor() {
         Question question = question(4L, 30L);
-        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question));
+        when(questionService.findIncludingHiddenById(4L)).thenReturn(Optional.of(question));
 
         moderation.hideForReview(ReportTarget.QUESTION, 4L);
 
@@ -133,7 +133,7 @@ class ModerationServiceTest {
 
     @Test
     void anAuthorWhoseOwnReportTippedTheThresholdIsNotNotified() {
-        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question(4L, 30L)));
+        when(questionService.findIncludingHiddenById(4L)).thenReturn(Optional.of(question(4L, 30L)));
         when(authorization.signedInUserId()).thenReturn(Optional.of(30L));
 
         moderation.hideForReview(ReportTarget.QUESTION, 4L);
@@ -145,7 +145,7 @@ class ModerationServiceTest {
     void anAlreadyHiddenPostIsNotHiddenOrAnnouncedAgain() {
         Question question = question(4L, 30L);
         question.setHidden(true);
-        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question));
+        when(questionService.findIncludingHiddenById(4L)).thenReturn(Optional.of(question));
 
         moderation.hideForReview(ReportTarget.QUESTION, 4L);
 
@@ -162,7 +162,7 @@ class ModerationServiceTest {
         Author author = new Author();
         author.setUser(user(30L));
         blog.setAuthor(author);
-        when(blogService.findForModeration(6L)).thenReturn(Optional.of(blog));
+        when(blogService.findIncludingHiddenById(6L)).thenReturn(Optional.of(blog));
 
         moderation.hideForReview(ReportTarget.BLOG, 6L);
         assertEquals(BlogStatus.HIDDEN, blog.getStatus());
@@ -182,7 +182,7 @@ class ModerationServiceTest {
     void dismissingAPostThatWasNeverHiddenClosesItsReportsQuietly() {
         report(ReportTarget.QUESTION, 4L, ReportStatus.OPEN);
         when(repository.dismissAllOpen(eq(ReportTarget.QUESTION), eq(4L), any(), any())).thenReturn(1);
-        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question(4L, 30L)));
+        when(questionService.findIncludingHiddenById(4L)).thenReturn(Optional.of(question(4L, 30L)));
 
         moderation.dismiss(1L, LANG);
 
@@ -230,7 +230,7 @@ class ModerationServiceTest {
         question.setTitle("T");
         question.setContent("x".repeat(5000));
         question.setUser(user(30L));
-        when(questionService.findForModeration(4L)).thenReturn(Optional.of(question));
+        when(questionService.findIncludingHiddenById(4L)).thenReturn(Optional.of(question));
 
         moderation.removeContent(1L, LANG);
 
