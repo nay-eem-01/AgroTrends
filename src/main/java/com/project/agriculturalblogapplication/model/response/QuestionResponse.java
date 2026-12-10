@@ -35,6 +35,8 @@ public class QuestionResponse {
 
     private AgriInfo agri;
 
+    private QuestionGuideSource guideSource;
+
     /** Null only on questions asked before topics existed. */
     private CategoryResponse category;
 

@@ -24,6 +24,7 @@ import com.project.agriculturalblogapplication.model.response.GuideSummary;
 import com.project.agriculturalblogapplication.model.response.ImportResult;
 import com.project.agriculturalblogapplication.model.response.PlanDetail;
 import com.project.agriculturalblogapplication.model.response.PlanSummary;
+import com.project.agriculturalblogapplication.model.response.QuestionGuideSource;
 import com.project.agriculturalblogapplication.model.response.StaffGuide;
 import com.project.agriculturalblogapplication.model.response.StaffGuideSummary;
 import com.project.agriculturalblogapplication.model.response.StaffRevision;
@@ -77,8 +78,33 @@ public class GrowGuideService {
     }
 
     public GuideDetail guide(String slug) {
-        return detail(guides.findBySlugAndPublishedRevisionIsNotNull(slug)
-                .orElseThrow(GrowGuideService::guideNotFound).getPublishedRevision());
+        return guide(slug, null);
+    }
+
+    public GuideDetail guide(String slug, Long stepId) {
+        var guide = guides.findBySlugAndPublishedRevisionIsNotNull(slug)
+                .orElseThrow(GrowGuideService::guideNotFound);
+        var revision = stepId == null ? guide.getPublishedRevision()
+                : steps.findByIdAndRevisionGuideIdAndRevisionWithdrawnAtIsNull(stepId, guide.getId())
+                        .map(GrowGuideStep::getRevision).orElseGet(guide::getPublishedRevision);
+        return detail(revision);
+    }
+
+    public GrowGuideStep questionStep(long stepId, String lang) {
+        return steps.findById(stepId)
+                .filter(step -> step.getRevision().getWithdrawnAt() == null
+                        && step.getRevision().getGuide().getPublishedRevision() != null)
+                .orElseThrow(() -> new ApplicationException(HttpStatus.NOT_FOUND, ERROR_GROW_GUIDE_STEP_UNAVAILABLE, lang));
+    }
+
+    public QuestionGuideSource questionSource(GrowGuideStep step) {
+        var revision = step.getRevision();
+        var guide = revision.getGuide();
+        var fields = revision.getFields();
+        boolean publicGuide = guide.getPublishedRevision() != null;
+        return new QuestionGuideSource(fields.title(), step.getTitle(), fields.language(),
+                publicGuide ? guide.getSlug() : null,
+                publicGuide && revision.getWithdrawnAt() == null ? step.getId() : null);
     }
 
     public boolean available(String slug, long revisionId) {
@@ -172,7 +198,7 @@ public class GrowGuideService {
         var revision = revisions.findByGuideIdAndIdAndGuideDeletedAtIsNull(id, revisionId)
                 .orElseThrow(GrowGuideService::guideNotFound);
         var stepInputs = steps.findByRevisionIdOrderByPosition(revisionId).stream()
-                .map(step -> new GuideDraftStep(step.getTitle(), step.getBody())).toList();
+                .map(step -> new GuideDraftStep(step.getTitle(), step.getBody(), step.getDetails())).toList();
         return new GuideDraft(revision.getFields(), stepInputs);
     }
 
@@ -257,6 +283,7 @@ public class GrowGuideService {
             step.setPosition(++position);
             step.setTitle(input.title());
             step.setBody(input.body());
+            step.setDetails(input.details());
             steps.save(step);
         }
         guide.setPublishedRevision(revision);
@@ -359,7 +386,7 @@ public class GrowGuideService {
 
     private GuideDetail detail(GrowGuideRevision revision) {
         var guideSteps = steps.findByRevisionIdOrderByPosition(revision.getId()).stream()
-                .map(step -> new GuideStep(step.getId(), step.getTitle(), step.getBody())).toList();
+                .map(step -> new GuideStep(step.getId(), step.getTitle(), step.getBody(), step.getDetails())).toList();
         var guide = revision.getGuide();
         var fields = revision.getFields();
         return new GuideDetail(summary(guide.getId(), guide.getSlug(), fields),
@@ -384,7 +411,7 @@ public class GrowGuideService {
                         revision.getFields().title(), revision.getWithdrawnAt() != null)).toList();
         var draft = guide.getDraft();
         var draftResponse = draft == null ? null : new GuideDraft(draft.fields(), draft.steps().stream()
-                .map(step -> new GuideDraftStep(step.title(), step.body())).toList());
+                .map(step -> new GuideDraftStep(step.title(), step.body(), step.details())).toList());
         return new StaffGuide(guide.getId(), guide.getSlug(), publishedRevisionId(guide),
                 guide.getDraftVersion(), draftResponse, history);
     }
@@ -401,7 +428,7 @@ public class GrowGuideService {
             throw new ApplicationException(HttpStatus.BAD_REQUEST, ERROR_GROW_GUIDE_WRONG_GROUP);
         }
         var checklist = request.getSteps().stream()
-                .map(step -> new GuideDraftContent.Step(step.title(), step.body())).toList();
+                .map(step -> new GuideDraftContent.Step(step.title(), step.body(), step.details())).toList();
         return new GuideDraftContent(fields, checklist);
     }
 

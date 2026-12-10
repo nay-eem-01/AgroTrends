@@ -61,10 +61,10 @@ public class GrowGuideController {
     }
 
     @GetMapping("/grow-guides/{slug}")
-    @Operation(operationId = "getGrowGuide", summary = "Read the latest published revision of a growing guide")
+    @Operation(operationId = "getGrowGuide", summary = "Read a published guide, or the available revision containing a linked step")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = GuideDetail.class)))
-    public ResponseEntity<HttpResponse> guide(@PathVariable String slug) {
-        return HttpResponse.getResponseEntity(true, "Grow guide loaded.", guides.guide(slug));
+    public ResponseEntity<HttpResponse> guide(@PathVariable String slug, @RequestParam(required = false) Long stepId) {
+        return HttpResponse.getResponseEntity(true, "Grow guide loaded.", guides.guide(slug, stepId));
     }
 
     @GetMapping("/grow-guide-groups")

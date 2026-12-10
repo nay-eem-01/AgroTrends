@@ -1,6 +1,9 @@
 package com.project.agriculturalblogapplication.entities;
 
 import com.project.agriculturalblogapplication.model.AuditModel;
+import com.project.agriculturalblogapplication.model.GuideStepDetails;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -31,4 +34,8 @@ public class GrowGuideStep extends AuditModel<String> {
 
     @Column(nullable = false, columnDefinition = "text")
     private String body;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private GuideStepDetails details;
 }

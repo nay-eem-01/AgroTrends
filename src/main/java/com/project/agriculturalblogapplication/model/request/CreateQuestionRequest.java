@@ -6,6 +6,7 @@ import com.project.agriculturalblogapplication.model.AgriInfo;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -30,6 +31,10 @@ public class CreateQuestionRequest {
     /** Up to four photo URLs returned by POST /api/images. */
     @Size(max = AppConstants.MAX_PHOTOS_PER_QUESTION, message = ErrorCode.ERROR_TOO_MANY_PHOTOS)
     private List<@NotBlank String> imageUrls;
+
+    /** Optional public guide step, including a step from an earlier published revision. */
+    @Positive
+    private Long guideStepId;
 
     /** Optional crop, season, region and soil the question is about. */
     @Valid
