@@ -1,0 +1,702 @@
+[
+  {
+    "slug": "eggplant",
+    "title": "বেগুনের চারা লাগিয়ে ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "eggplant.json"
+  },
+  {
+    "slug": "okra",
+    "title": "ঢেঁড়স বুনে কচি ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "okra.json"
+  },
+  {
+    "slug": "sweet-pepper",
+    "title": "মিষ্টি মরিচ বা ক্যাপসিকাম চাষ করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "sweet-pepper.json"
+  },
+  {
+    "slug": "cauliflower",
+    "title": "ফুলকপির মাথা শক্ত থাকতে তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "cauliflower.json"
+  },
+  {
+    "slug": "cabbage",
+    "title": "বাঁধাকপির মাথা গঠন হতে দিন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "cabbage.json"
+  },
+  {
+    "slug": "broccoli",
+    "title": "ব্রকলির বন্ধ কুঁড়ির মাথা কাটুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "broccoli.json"
+  },
+  {
+    "slug": "kohlrabi",
+    "title": "ওলকপির কাণ্ড কচি থাকতে তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "kohlrabi.json"
+  },
+  {
+    "slug": "bush-bean",
+    "title": "খুঁটি ছাড়া ঝোপালো শিম চাষ করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "bush-bean.json"
+  },
+  {
+    "slug": "red-amaranth",
+    "title": "লালশাক অল্প অল্প করে বুনুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "red-amaranth.json"
+  },
+  {
+    "slug": "stem-amaranth",
+    "title": "ডাঁটাশাকের কাণ্ড মোটা হতে দিন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "stem-amaranth.json"
+  },
+  {
+    "slug": "spinach",
+    "title": "পালংশাকের বাইরের পাতা তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "spinach.json"
+  },
+  {
+    "slug": "water-spinach",
+    "title": "পরিষ্কার মাটিতে কলমিশাক চাষ করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "water-spinach.json"
+  },
+  {
+    "slug": "leaf-lettuce",
+    "title": "পাতা লেটুসের একাধিক দফা তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "leaf-lettuce.json"
+  },
+  {
+    "slug": "coriander",
+    "title": "ধনেপাতার জন্য কয়েক দফা বুনুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "coriander.json"
+  },
+  {
+    "slug": "basil",
+    "title": "তুলসীর আগা ছেঁটে পাতা বাড়ান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "basil.json"
+  },
+  {
+    "slug": "dill",
+    "title": "শুলফার পাতা ও বীজ আলাদা সময়ে তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "dill.json"
+  },
+  {
+    "slug": "lemongrass",
+    "title": "লেমনগ্রাসের গোছা ভাগ করে লাগান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "lemongrass.json"
+  },
+  {
+    "slug": "spring-onion",
+    "title": "পাতা পেঁয়াজের গোড়া পাতলা করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "spring-onion.json"
+  },
+  {
+    "slug": "radish",
+    "title": "মুলা বুনে ছোট থাকতে পরীক্ষা করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "radish.json"
+  },
+  {
+    "slug": "carrot",
+    "title": "গাজরের জন্য পাথরমুক্ত গভীর মাটি তৈরি করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "carrot.json"
+  },
+  {
+    "slug": "beet",
+    "title": "বিটের একসঙ্গে ওঠা চারা পাতলা করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "beet.json"
+  },
+  {
+    "slug": "turnip",
+    "title": "শালগমের কচি মূল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "turnip.json"
+  },
+  {
+    "slug": "ginger",
+    "title": "আদার চোখওয়ালা কন্দ লাগান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "ginger.json"
+  },
+  {
+    "slug": "turmeric",
+    "title": "হলুদের কন্দ বসিয়ে পাকার লক্ষণ দেখুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "turmeric.json"
+  },
+  {
+    "slug": "garlic",
+    "title": "রসুনের কোয়া আলাদা করে লাগান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "garlic.json"
+  },
+  {
+    "slug": "potato",
+    "title": "রোদেলা বেডে শীতের আলু লাগান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "potato.json"
+  },
+  {
+    "slug": "sweet-potato",
+    "title": "মিষ্টি আলুর লতা থেকে মিষ্টি মূল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "sweet-potato.json"
+  },
+  {
+    "slug": "cucumber",
+    "title": "মাচায় শসা বাড়িয়ে কচি ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "cucumber.json"
+  },
+  {
+    "slug": "bottle-gourd",
+    "title": "মজবুত মাচায় লাউ লাগিয়ে কচি ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "bottle-gourd.json"
+  },
+  {
+    "slug": "bitter-gourd",
+    "title": "মাচার করলা জাতের রং ধরে কচি তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "bitter-gourd.json"
+  },
+  {
+    "slug": "ridge-gourd",
+    "title": "মাচায় ঝিঙার খাঁজ দেখে কচি ফল কাটুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "ridge-gourd.json"
+  },
+  {
+    "slug": "sponge-gourd",
+    "title": "মাচায় মসৃণ ধুন্দল বাড়িয়ে নরম ফল কাটুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "sponge-gourd.json"
+  },
+  {
+    "slug": "snake-gourd",
+    "title": "চিচিঙ্গার লম্বা ফল অবাধে ঝুলতে দিন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "snake-gourd.json"
+  },
+  {
+    "slug": "ash-gourd",
+    "title": "চালকুমড়ার ভার সামলে পছন্দের পরিপক্বতায় তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "ash-gourd.json"
+  },
+  {
+    "slug": "pumpkin",
+    "title": "মিষ্টিকুমড়ার লতা মাটিতে ছড়িয়ে পরিপক্ব ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "pumpkin.json"
+  },
+  {
+    "slug": "yardlong-bean",
+    "title": "মাচায় বরবটির নরম শুঁটি ফলান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "yardlong-bean.json"
+  },
+  {
+    "slug": "hyacinth-bean",
+    "title": "দেশি শিমের জাত মেলান ও কচি শুঁটি রান্নার জন্য তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "hyacinth-bean.json"
+  },
+  {
+    "slug": "lemon",
+    "title": "কলমের লেবুর জোড় উঁচু রেখে চাষ করুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "lemon.json"
+  },
+  {
+    "slug": "papaya",
+    "title": "পানি ঝরে এমন ছোট জমিতে পেঁপে ফলান",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "papaya.json"
+  },
+  {
+    "slug": "banana",
+    "title": "কলার গোছা গড়ে থোড় থেকে পরের চারা বাছুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "banana.json"
+  },
+  {
+    "slug": "pineapple",
+    "title": "সুস্থ কুশি বসিয়ে আনারসের ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "pineapple.json"
+  },
+  {
+    "slug": "jujube",
+    "title": "কলমের কুলে রোদ ও ডালের ফাঁক রেখে ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "jujube.json"
+  },
+  {
+    "slug": "pomegranate",
+    "title": "ডালিমের গোড়ায় আর্দ্রতা স্থির রেখে ফল তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "pomegranate.json"
+  },
+  {
+    "slug": "grafted-mango",
+    "title": "কলমের আমে গাছের শেষ মাপ ভেবে জায়গা নিন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "grafted-mango.json"
+  },
+  {
+    "slug": "dragon-fruit",
+    "title": "কাটিং থেকে ড্রাগন ফলকে খুঁটিতে তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "dragon-fruit.json"
+  },
+  {
+    "slug": "zinnia",
+    "title": "জিনিয়ার চারায় বাতাসের ফাঁক রেখে ফুল কাটুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "zinnia.json"
+  },
+  {
+    "slug": "cosmos",
+    "title": "কসমসের ফুল কাটুন ও শুকনো মাথা থেকে বীজ রাখুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "cosmos.json"
+  },
+  {
+    "slug": "sunflower",
+    "title": "সূর্যমুখীর মাথার ভার ধরে ফুল বা বীজ তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "sunflower.json"
+  },
+  {
+    "slug": "rose",
+    "title": "গোলাপের গোড়ায় পানি দিন ও বিবর্ণ ফুল কাটুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "rose.json"
+  },
+  {
+    "slug": "radish-microgreens",
+    "title": "পরিষ্কার ট্রেতে মুলার মাইক্রোগ্রিন বুনে কাটুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "radish-microgreens.json"
+  },
+  {
+    "slug": "read-seed-packet",
+    "title": "বীজের প্যাকেট পড়ে বপনের পরিকল্পনা করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "read-seed-packet.json"
+  },
+  {
+    "slug": "start-seeds-in-trays",
+    "title": "ট্রেতে সুস্থ সবজির চারা তুলুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "start-seeds-in-trays.json"
+  },
+  {
+    "slug": "test-seed-germination",
+    "title": "পুরোনো বীজের ঘরোয়া অঙ্কুর পরীক্ষা করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "test-seed-germination.json"
+  },
+  {
+    "slug": "harden-seedlings",
+    "title": "চারা বাইরে বসানোর আগে ধীরে অভ্যস্ত করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "harden-seedlings.json"
+  },
+  {
+    "slug": "transplant-seedlings",
+    "title": "গোড়ার মাটিসহ চারা ঠিকভাবে বসান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "transplant-seedlings.json"
+  },
+  {
+    "slug": "direct-sow",
+    "title": "সরাসরি বোনার জন্য টব বা বেডে সারি সাজান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "direct-sow.json"
+  },
+  {
+    "slug": "succession-sowing",
+    "title": "পর্যায় ধরে শাক বুনে ধারাবাহিক ফসল নিন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "succession-sowing.json"
+  },
+  {
+    "slug": "home-compost",
+    "title": "উদ্ভিজ্জ উচ্ছিষ্ট দিয়ে বাড়িতে কম্পোস্ট করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "home-compost.json"
+  },
+  {
+    "slug": "use-finished-compost",
+    "title": "বেডে পাকা কম্পোস্ট ঠিক জায়গায় মেশান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "use-finished-compost.json"
+  },
+  {
+    "slug": "raised-bed",
+    "title": "ছোট জমিতে পানি নামার উঁচু বেড বানান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "raised-bed.json"
+  },
+  {
+    "slug": "mulch-garden-bed",
+    "title": "বেডে মাটির আর্দ্রতা ধরে রাখতে মালচ দিন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "mulch-garden-bed.json"
+  },
+  {
+    "slug": "check-container-drainage",
+    "title": "টবের পানি বের হওয়ার পথ পরীক্ষা করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "check-container-drainage.json"
+  },
+  {
+    "slug": "water-containers",
+    "title": "টবের মাটি দেখে সেচের সময় ঠিক করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "water-containers.json"
+  },
+  {
+    "slug": "check-drip-irrigation",
+    "title": "ড্রিপ লাইনে সমান পানি আসছে কি না দেখুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "check-drip-irrigation.json"
+  },
+  {
+    "slug": "build-a-trellis",
+    "title": "লতা ওঠার আগে নিরাপদ মাচা বসান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "build-a-trellis.json"
+  },
+  {
+    "slug": "pot-up-seedlings",
+    "title": "ট্রের চারা বড় পাত্রে তুলে মূল বাড়ান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "pot-up-seedlings.json"
+  },
+  {
+    "slug": "balcony-wind",
+    "title": "দমকা হাওয়া থেকে বারান্দার টব বাঁচান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "balcony-wind.json"
+  },
+  {
+    "slug": "rooftop-placement",
+    "title": "ছাদে টব রাখার আগে ভার ও পানি যাচাই করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "rooftop-placement.json"
+  },
+  {
+    "slug": "prepare-for-monsoon",
+    "title": "বর্ষার আগে বেডের নালা ও টবের তলা খুলুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "prepare-for-monsoon.json"
+  },
+  {
+    "slug": "heat-prep",
+    "title": "তাপপ্রবাহের আগে টব ও বেড প্রস্তুত করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "heat-prep.json"
+  },
+  {
+    "slug": "cover-seedlings-cold-night",
+    "title": "ঠান্ডা রাতে চারাকে সাময়িক ঢাকনা দিন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "cover-seedlings-cold-night.json"
+  },
+  {
+    "slug": "rotate-crop-families",
+    "title": "ছোট বেডে ফসলের পরিবার পালা করে লাগান",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "rotate-crop-families.json"
+  },
+  {
+    "slug": "damping-off",
+    "title": "চারা গোড়া থেকে পড়ে গেলে ট্রে আলাদা করুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "damping-off.json"
+  },
+  {
+    "slug": "leggy-seedlings",
+    "title": "লম্বা দুর্বল চারার আলো ও ভিড় ঠিক করুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "leggy-seedlings.json"
+  },
+  {
+    "slug": "seeds-not-sprouting",
+    "title": "বীজ না উঠলে সময়, গভীরতা ও ভেজাভাব দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "seeds-not-sprouting.json"
+  },
+  {
+    "slug": "rootbound-container",
+    "title": "টব জুড়ে শিকড় পাকালে টব বদলান",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "rootbound-container.json"
+  },
+  {
+    "slug": "wilt-in-wet-soil",
+    "title": "ভেজা মাটিতে গাছ ঢলে পড়লে নিষ্কাশন দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "wilt-in-wet-soil.json"
+  },
+  {
+    "slug": "wilt-in-dry-soil",
+    "title": "শুকনো টবে ঢলে পড়া গাছ ভিজিয়ে দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "wilt-in-dry-soil.json"
+  },
+  {
+    "slug": "sunscald-on-fruit",
+    "title": "রোদে পুড়ে ফ্যাকাশে হওয়া ফল চিনুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "sunscald-on-fruit.json"
+  },
+  {
+    "slug": "powdery-mildew",
+    "title": "পাতায় সাদা গুঁড়োর মতো দাগ পরীক্ষা করুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "powdery-mildew.json"
+  },
+  {
+    "slug": "leaf-spots",
+    "title": "পাতার দাগের ছড়ানোর ধরন দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "leaf-spots.json"
+  },
+  {
+    "slug": "leaf-miners",
+    "title": "পাতার আঁকাবাঁকা সুড়ঙ্গে সক্রিয় পাতা-সুড়ঙ্গকারী পোকা দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "leaf-miners.json"
+  },
+  {
+    "slug": "aphids",
+    "title": "কচি ডগায় জাবপোকার দল দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "aphids.json"
+  },
+  {
+    "slug": "whiteflies",
+    "title": "পাতা নড়ালে উড়ে ওঠা সাদামাছি পরীক্ষা করুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "whiteflies.json"
+  },
+  {
+    "slug": "mealybugs",
+    "title": "কাণ্ডের গিঁটে তুলার মতো পোকা দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "mealybugs.json"
+  },
+  {
+    "slug": "spider-mites",
+    "title": "পাতায় সূক্ষ্ম দাগ ও জাল হলে মাকড় দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "spider-mites.json"
+  },
+  {
+    "slug": "leaf-feeding-caterpillars",
+    "title": "পাতার ফুটোর পাশে শুঁয়োপোকা খুঁজুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "leaf-feeding-caterpillars.json"
+  },
+  {
+    "slug": "gourd-fruit-fly",
+    "title": "কুমড়া গোত্রের ফুটো ফল পরীক্ষা করুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "gourd-fruit-fly.json"
+  },
+  {
+    "slug": "cutworms",
+    "title": "চারা মাটির কাছে কাটা পড়লে রাতে দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "cutworms.json"
+  },
+  {
+    "slug": "blossom-end-rot",
+    "title": "ফলের ফুলের দিক কালচে হলে সেচ পরীক্ষা করুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "blossom-end-rot.json"
+  },
+  {
+    "slug": "blossom-drop",
+    "title": "ফুল ঝরলে তাপ, পানি ও গাছের বৃদ্ধি দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "blossom-drop.json"
+  },
+  {
+    "slug": "gourd-pollination",
+    "title": "লাউ-কুমড়ায় ছোট ফল না বাড়লে ফুল দেখুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "gourd-pollination.json"
+  },
+  {
+    "slug": "chilli",
+    "title": "টবে শীতের ঝাল মরিচ",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "chilli.json"
+  },
+  {
+    "slug": "first-container",
+    "title": "প্রথম টব প্রস্তুত করুন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "first-container.json"
+  },
+  {
+    "slug": "garden-pea",
+    "title": "শীতের মটরশুঁটি বুনে ভরা শুঁটি তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "garden-pea.json"
+  },
+  {
+    "slug": "low-light-balcony",
+    "title": "কম আলোয় বারান্দায় কী লাগাবেন",
+    "kind": "SETUP",
+    "steps": 5,
+    "file": "low-light-balcony.json"
+  },
+  {
+    "slug": "marigold",
+    "title": "টবে শীতের গাঁদা ফুল",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "marigold.json"
+  },
+  {
+    "slug": "mint",
+    "title": "টবে পুদিনার ডগা থেকে পাতা তুলুন",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "mint.json"
+  },
+  {
+    "slug": "pink-guava",
+    "title": "বড় টবে গোলাপি পেয়ারা",
+    "kind": "PLANT",
+    "steps": 6,
+    "file": "pink-guava.json"
+  },
+  {
+    "slug": "yellowing-leaves",
+    "title": "পাতা হলুদ হলে লক্ষণ ধরে কারণ খুঁজুন",
+    "kind": "PROBLEM",
+    "steps": 5,
+    "file": "yellowing-leaves.json"
+  }
+]

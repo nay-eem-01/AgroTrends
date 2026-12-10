@@ -5,6 +5,15 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-10 · Bangla Grow Guide library
+
+- Wrote 100 illustrated Bangla guides in the [review library](grow-guides/library/README.md), alongside the winter tomato pilot. The 55 crop guides cover planting through harvest or cutting. The 24 setup and 21 troubleshooting guides show how to check the result.
+- Expanded the 92 topic drafts, upgraded the other seven starters, and added garden peas. Each of the 555 phases has its own illustration, success check, next action, and community question prompts.
+- Saved and read back all 101 drafts through the staff API on an isolated PostgreSQL database. Compared all eight starter revisions before and after. Reviewed selected staff previews at desktop, tablet and phone widths.
+- The drafts await editorial review and publication. Their JSON sits outside the startup catalog.
+
+---
+
 ## 2026-12-09 · Guide-step questions and winter tomato pilot
 
 **Done**

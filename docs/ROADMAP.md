@@ -30,7 +30,7 @@ gets split here first.
 | Reject stale editorial draft saves | ✅ |
 | Replace Grow Guides JDBC with Spring Data JPA | ✅ |
 | Use the application JPA setup and seed the catalog on an empty database | ✅ |
-| Publish the 100-guide launch catalog | 92 additional drafts ready for editorial review |
+| Publish the Grow Guides launch catalog | 101 illustrated drafts, including the pilot · publication pending |
 | Delete guides from the dashboard and preserve saved checklists | ✅ |
 | Put Grow Guides requests, responses and enums in the standard packages | ✅ |
 | Document the Maven modular monolith extraction and dependencies | ✅ |
