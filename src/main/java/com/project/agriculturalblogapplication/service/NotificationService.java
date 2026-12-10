@@ -32,7 +32,7 @@ public class NotificationService {
     private final AuthorizationService authorizationService;
 
     /**
-     * Saves one notification, skipping self-notifications. Its own transaction: transports call it after the
+     * Saves one notification, skipping self-notifications. Its own transaction: the event listener calls it after the
      * publishing transaction has committed, when joining that transaction would never commit the row.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)

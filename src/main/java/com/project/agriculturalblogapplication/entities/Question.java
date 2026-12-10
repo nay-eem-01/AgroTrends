@@ -1,5 +1,6 @@
 package com.project.agriculturalblogapplication.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.project.agriculturalblogapplication.util.SafeHtml;
 import com.project.agriculturalblogapplication.constatnt.AppTables.CategoryTable;
 import com.project.agriculturalblogapplication.constatnt.AppTables.QuestionTable;
@@ -92,6 +93,12 @@ public class Question extends AuditModel<String> {
     /** When the asker was last e-mailed about this question: at most one mail per hour. */
     @Column(name = "answer_mailed_at", updatable = false)
     private LocalDateTime answerMailedAt;
+
+    /** The immutable public guide step used when this question was asked. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "grow_guide_step_id", updatable = false)
+    @JsonIgnore
+    private GrowGuideStep guideStep;
 
     @Embedded
     private AgriMetadata agri = new AgriMetadata();

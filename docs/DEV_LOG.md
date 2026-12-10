@@ -5,6 +5,137 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-10 · Bangla Grow Guide library
+
+- Wrote 100 illustrated Bangla guides in the [review library](grow-guides/library/README.md), alongside the winter tomato pilot. The 55 crop guides cover planting through harvest or cutting. The 24 setup and 21 troubleshooting guides show how to check the result.
+- Expanded the 92 topic drafts, upgraded the other seven starters, and added garden peas. Each of the 555 phases has its own illustration, success check, next action, and community question prompts.
+- Saved and read back all 101 drafts through the staff API on an isolated PostgreSQL database. Compared all eight starter revisions before and after. Reviewed selected staff previews at desktop, tablet and phone widths.
+- The drafts await editorial review and publication. Their JSON sits outside the startup catalog.
+
+---
+
+## 2026-12-09 · Guide-step questions and winter tomato pilot
+
+**Done**
+
+- A community question can point to the exact published step the grower followed. The question keeps the old guide and step labels when an editor publishes an update. A withdrawn step links to the current guide while it is public.
+- Staff can add a credited image and suggested question text to each step. Older revisions continue looking up the same step IDs and saved completion rows.
+- Saved the [eight-phase Bangla pilot](grow-guides/tomato-winter-containers.json) as a staff draft on a populated local database. The editor showed all eight images, and an existing tomato checklist retained its original revision and checked step.
+
+**Decisions**
+
+- The question stores an optional reference to a public step. The API accepts a step ID and returns server-owned labels. Private plans and their progress stay in the plans API.
+- Hibernate adds two nullable fields through the app's current schema setup. The startup catalog still skips existing guides. The pilot is in the staff draft and the versioned review file.
+
+**Verification**
+
+- All 456 backend tests passed against the local PostgreSQL database. The guide integration tests cover the original revision after an edit and fallback after a withdrawal.
+
+**Known limitations**
+
+- The pilot was reviewed and is ready for publication. Its example fertilizer dose comes from the product's container label. Local availability of that product and a grower's review remain open.
+
+---
+
+## 2026-12-08 · Grow Guide launch drafts
+
+- Wrote 92 additional Bangla guides with checklists and sources for [editorial review](GROW_GUIDES_REVIEW_92.md). The draft file stays outside the startup catalog.
+
+---
+
+## 2026-12-08 · Grow Guides startup and dashboard deletion
+
+- Replaced the prototype upgrade chain with the application's normal JPA table setup and a transactional startup catalog load. The bundled file contains the eight existing Bangla starter guides. The 100-guide catalog still needs content.
+- Dashboard deletion removes a guide from public and staff lists and preserves saved checklists. New saves use the current published revision. If an edit was published after a reader opened the page, a stale save returns 409 and asks them to reload.
+- Guide entities map relationships from child to parent and use the shared audit fields. Staff lists and progress writes use Spring Data methods. Catalog search, counts, and the startup lock use custom queries.
+- The former guide schemas and their data are separate from the new tables. See [Grow Guides startup](GROW_GUIDES_MIGRATION.md).
+
+---
+
+## 2026-12-05 — Modular monolith research
+
+- Documented the Maven layout, module dependencies, and verification steps for extracting Grow Guides first. See the [modular monolith study](research/agrotrends-modular-monolith.md).
+
+---
+
+## 2026-12-05 — Service names and conflict message
+
+- Named shared post lookups for their visibility behavior. The draft conflict message now applies to either saving or publishing.
+
+---
+
+## 2026-12-05 — PostgreSQL checks in CI
+
+- Backend verification now runs the Spring Boot integration tests with disposable PostgreSQL and pgvector before staging deployment. The workflow still runs deployment-script regression checks.
+
+---
+
+## 2026-12-05 — Notification publisher
+
+- Use the existing after-commit Spring events directly. Removed the transport setting and its single implementation interface.
+
+---
+
+## 2026-12-05 — Moderation and launch metrics queries
+
+- Moderation loads reported posts through their owning services. Launch metrics use typed Spring Data query results instead of positional arrays.
+
+---
+
+## 2026-12-05 — Session entity
+
+- Moved UserSession into the standard entities package. Its table, fields and session checks are unchanged.
+
+---
+
+## 2026-12-05 — Image reference queries
+
+- Moved image reference checks and reply lookups into a Spring Data repository. Cleanup still happens after commit and preserves every object with a live reference.
+
+---
+
+## 2026-12-05 — Guide draft edits
+
+- Staff saves reject an outdated draft version with 409. The web editor sends its loaded version. The backend still accepts saves from older clients that omit it.
+
+---
+
+## 2026-12-05 — Grow Guides persistence
+
+- Mapped Guides, revisions, steps, plans and progress as JPA entities. Spring Data repositories handle reads and writes. The PostgreSQL upsert still guards against duplicate concurrent plan requests.
+- Flyway owns Guides table definitions and ID generation. Hibernate continues updating the legacy public schema. The mappings use the existing database-generated and composite IDs.
+- A user can retry an existing save after the guide is unpublished and receive their original plan.
+
+---
+
+## 2026-12-05 — Grow Guides startup
+
+- Removed the Guides-only Java migration runner and use Spring Boot’s Flyway startup with the existing Guides history. V1–V3 remain compatible with databases that already ran them.
+
+---
+
+## 2026-12-05 — Grow Guides Java conventions
+
+- Moved Grow Guides enums, request classes and response records to the standard packages. Staff pagination now returns the standard page fields alongside the fields already used by the web client.
+- Kept the request JSON structure, published content shape and existing endpoint paths.
+
+---
+
+## 2026-12-05 — Grow Guides Phase 1
+
+- Added search by published guide title and aliases, a Guides-only versioned PostgreSQL schema, and permissioned draft, publish, unpublish and withdraw operations.
+- Existing checklist progress is migrated to stable step IDs. Guest import saves the selected revision and progress once per account.
+- The web client must ship with the Phase 1 API because guide list filters, detail DTOs and step IDs changed. See [migration and release checks](GROW_GUIDES_MIGRATION.md).
+
+---
+
+## 2026-12-04 — Grow Guides and private plans
+
+- Added a published guide catalog, revision-pinned plans and idempotent checklist progress in PostgreSQL. Each plan belongs to its signed-in owner.
+- The initial catalog used `grow-guides/catalog.json` to define each plant’s slug, category, growing conditions and ordered checklist. Adding a guide or version required rebuilding and restarting the API. Existing plans kept the version they saved.
+
+---
+
 ## 2026-11-25 — Expert recommendations
 
 - Added an authenticated list of up to three verified experts ranked by reputation earned in topics the reader follows.
@@ -102,6 +233,8 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 - Service hooks are the next step. Live R2 checks remain pending; retries are manual and existing orphans are not swept.
 
 ## Where we are
+
+- The winter tomato pilot is ready for staff review. Its public starter revision remains available.
 
 - Lightsail/Nginx/HTTPS and live API health verified by Nayeem. Staging automation is prepared locally; see the
   2026-11-17 entry and docs/DEPLOY.md. Older Azure/Caddy host instructions are superseded.

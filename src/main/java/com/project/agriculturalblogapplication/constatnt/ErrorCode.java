@@ -152,4 +152,15 @@ public final class ErrorCode {
     public static final String ERROR_INVALID_PARAMETER_VALUE = "Invalid value for '%s'.";
     public static final String ERROR_INVALID_PARAMETER_CHOICE = "Invalid value for '%s'. Use one of: %s.";
     public static final String ERROR_MISSING_PARAMETER = "Missing required parameter '%s'.";
+    public static final String ERROR_GROW_GUIDE_STEP_UNAVAILABLE = "This guide step is no longer available. Open the guide to pick a current step.";
+    public static final String ERROR_GROW_GUIDE_NOT_FOUND = "Grow guide not found.";
+    public static final String ERROR_GROW_PLAN_NOT_FOUND = "Grow plan not found.";
+    public static final String ERROR_GROW_STEP_NOT_FOUND = "Grow guide step not found.";
+    public static final String ERROR_GROW_PLAN_REQUEST_REUSED = "This save request already belongs to a different plan.";
+    public static final String ERROR_GROW_GUIDE_SLUG_REUSED = "A guide already uses this public link.";
+    public static final String ERROR_GROW_GUIDE_DRAFT_REQUIRED = "Save a draft before publishing.";
+    public static final String ERROR_GROW_GUIDE_DRAFT_CHANGED = "The draft changed. Reload it and try again.";
+    public static final String ERROR_GROW_GUIDE_UPDATED = "This guide changed. Reload it before starting a checklist.";
+    public static final String ERROR_GROW_GUIDE_WITHDRAWN = "This guide revision was withdrawn.";
+    public static final String ERROR_GROW_GUIDE_WRONG_GROUP = "Choose a group for this guide type.";
 }

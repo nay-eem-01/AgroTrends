@@ -1,4 +1,4 @@
-package com.project.agriculturalblogapplication.security.entites;
+package com.project.agriculturalblogapplication.entities;
 
 import com.project.agriculturalblogapplication.constatnt.AppConstants;
 import com.project.agriculturalblogapplication.constatnt.AppTables.UserSessionTable;

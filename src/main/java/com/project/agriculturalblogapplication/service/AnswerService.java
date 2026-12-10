@@ -29,6 +29,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -102,9 +103,13 @@ public class AnswerService {
         remove(findIncludingHidden(answerId));
     }
 
+    Optional<Answer> findIncludingHiddenById(Long id) {
+        return answerRepository.findById(id);
+    }
+
     // Hidden answers can still be deleted, by their author or a moderator confirming the reports.
     private Answer findIncludingHidden(Long answerId) {
-        return answerRepository.findById(answerId).orElseThrow(() ->
+        return findIncludingHiddenById(answerId).orElseThrow(() ->
                 new ApplicationException(HttpStatus.NOT_FOUND, ErrorCode.ERROR_ANSWER_NOT_FOUND));
     }
 
