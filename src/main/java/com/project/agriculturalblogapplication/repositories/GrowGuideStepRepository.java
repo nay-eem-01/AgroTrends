@@ -10,5 +10,7 @@ public interface GrowGuideStepRepository extends JpaRepository<GrowGuideStep, Lo
 
     Optional<GrowGuideStep> findByIdAndRevisionId(long id, long revisionId);
 
+    Optional<GrowGuideStep> findByIdAndRevisionGuideIdAndRevisionWithdrawnAtIsNull(long id, long guideId);
+
     List<GrowGuideStep> findByRevisionIdOrderByPosition(long revisionId);
 }

@@ -50,7 +50,8 @@ class QuestionServiceTest {
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final QuestionService questionService =
             new QuestionService(mock(ImageCleanup.class), questionRepository, userService, authorization, categoryService, tagService, imageService,
-                    mock(ReputationService.class), events, new com.project.agriculturalblogapplication.security.service.AttemptLimiter());
+                    mock(ReputationService.class), events, new com.project.agriculturalblogapplication.security.service.AttemptLimiter(),
+                    mock(GrowGuideService.class));
 
     @Test
     void aViewerCountsOncePerDayAndAnotherViewerCountsAgain() {

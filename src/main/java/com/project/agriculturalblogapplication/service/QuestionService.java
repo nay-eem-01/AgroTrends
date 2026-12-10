@@ -66,12 +66,17 @@ public class QuestionService {
 
     private final AttemptLimiter attemptLimiter;
 
+    private final GrowGuideService growGuideService;
+
     /** Saves the question; the AI answers it after the commit (AiService.answerQuestion). */
     @Transactional
     public QuestionResponse create(CreateQuestionRequest request, String lang) {
         User user = userService.findByIdWithException(authorizationService.currentUserId(lang), lang);
 
         Question question = new Question();
+        if (request.getGuideStepId() != null) {
+            question.setGuideStep(growGuideService.questionStep(request.getGuideStepId(), lang));
+        }
         question.setTitle(request.getTitle());
         question.setContent(request.getContent());
         question.setUser(user);
@@ -233,6 +238,7 @@ public class QuestionService {
     /** The question page; counts one view per signed-in user, or per address for visitors, per day. */
     // shortcut: who already viewed today is kept in this instance's memory and resets on restart; move it to Redis
     // when a second instance runs.
+    @Transactional
     public QuestionResponse findById(Long questionId, String clientIp) {
         Question question = findByIdWithException(questionId);
         String viewer = authorizationService.signedInUserId().map(id -> "user:" + id).orElse("ip:" + clientIp);
@@ -246,7 +252,11 @@ public class QuestionService {
     }
 
     private QuestionResponse mapToQuestionResponse(Question question) {
-        return mapToQuestionResponse(question, reputationService.standings(List.of(question.getUser().getId())));
+        var response = mapToQuestionResponse(question, reputationService.standings(List.of(question.getUser().getId())));
+        if (question.getGuideStep() != null) {
+            response.setGuideSource(growGuideService.questionSource(question.getGuideStep()));
+        }
+        return response;
     }
 
     /** One reputation query for the whole page. */

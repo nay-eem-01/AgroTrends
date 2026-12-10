@@ -7,6 +7,7 @@ import com.project.agriculturalblogapplication.enums.GuideLanguage;
 import com.project.agriculturalblogapplication.enums.GuideSetup;
 import com.project.agriculturalblogapplication.model.GuideFields;
 import com.project.agriculturalblogapplication.model.request.CreateGrowGuideRequest;
+import com.project.agriculturalblogapplication.model.request.CreateQuestionRequest;
 import com.project.agriculturalblogapplication.model.request.ImportGrowPlanRequest;
 import com.project.agriculturalblogapplication.model.request.SaveGrowGuideDraftRequest;
 import com.project.agriculturalblogapplication.model.request.SaveGrowPlanRequest;
@@ -318,6 +319,54 @@ class AgriculturalBlogApplicationTests {
 
     @Test
     @Transactional
+    void communityQuestionsKeepTheOriginalPublicStepAndFallBackWhenItIsWithdrawn() {
+        var guide = growGuides.createDraft(new CreateGrowGuideRequest("guide-source-test",
+                guideFixture("Old guide title", GuideKind.PLANT, GuideGroup.HERB, "mint")));
+        growGuides.publish(guide.id(), guide.draftVersion());
+        var original = growGuides.guide(guide.slug());
+        var step = original.steps().getFirst();
+
+        var draft = guideFixture("New guide title", GuideKind.PLANT, GuideGroup.HERB, "mint");
+        draft.setSteps(List.of(new StepInput("New step", "New instructions", null)));
+        var saved = growGuides.saveDraft(guide.id(), draft);
+        growGuides.publish(guide.id(), saved.draftVersion());
+
+        var author = user("Guide question author");
+        var principal = CustomUserDetails.build(author);
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()));
+        try {
+            var request = new CreateQuestionRequest();
+            request.setTitle("My tomato seedling droops");
+            request.setContent("<p>I moved it yesterday.</p>");
+            request.setCategoryId(category("Grow Guide questions").getId());
+            request.setGuideStepId(step.id());
+            var created = questions.create(request, "en");
+            assertEquals("Old guide title", created.getGuideSource().guideTitle());
+            assertEquals(step.title(), created.getGuideSource().stepTitle());
+            assertEquals(step.id(), created.getGuideSource().stepId());
+            assertEquals(guide.slug(), created.getGuideSource().guideSlug());
+            assertEquals(original, growGuides.guide(guide.slug(), step.id()));
+
+            entities.flush();
+            entities.clear();
+            assertEquals(created.getGuideSource(), questions.findById(created.getQuestionId(), "127.0.0.1").getGuideSource());
+            growGuides.withdraw(guide.id(), original.revisionId());
+            var fallback = questions.findById(created.getQuestionId(), "127.0.0.1").getGuideSource();
+            assertEquals(step.title(), fallback.stepTitle());
+            assertEquals(guide.slug(), fallback.guideSlug());
+            assertNull(fallback.stepId());
+            assertEquals("New guide title", growGuides.guide(guide.slug(), step.id()).content().title());
+
+            request.setGuideStepId(null);
+            assertNull(questions.create(request, "en").getGuideSource());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    @Transactional
     void rejectsDraftSaveFromAnOlderEditorVersion() {
         var request = guideFixture("Original", GuideKind.PLANT, GuideGroup.HERB, "mint");
         var draft = growGuides.createDraft(new CreateGrowGuideRequest("stale-editor", request));
@@ -380,7 +429,7 @@ class AgriculturalBlogApplicationTests {
                 GuideLanguage.BN, kind, group, title, "পরীক্ষার নির্দেশিকা", null, List.of(alias),
                 Set.of(GuideSetup.BALCONY), null, null, null, List.of(), List.of(), null, null,
                 List.of(), List.of(), null));
-        request.setSteps(List.of(new StepInput("টব দেখুন", "পরীক্ষার ধাপ।")));
+        request.setSteps(List.of(new StepInput("টব দেখুন", "পরীক্ষার ধাপ।", null)));
         return request;
     }
 
