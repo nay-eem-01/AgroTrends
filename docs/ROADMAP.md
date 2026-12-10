@@ -8,7 +8,7 @@ gets split here first.
 
 **Legend:** ✅ done · 🔄 in progress · ⬜ not started · ⏸ deferred / needs the owner
 
-**Progress:** 118 of 128 steps done
+**Progress:** 119 of 130 steps done
 
 **Launch scope (decided 2026-10-13):** Phases 4–8 must all be done before the public launch. Order of work:
 5 → 6 → 7 → 8 → 4 (deploy) → live test → launch. Nothing is deployed until Phases 5–8 are done. After launch, the
@@ -20,6 +20,8 @@ gets split here first.
 
 | Step | Status |
 |---|---|
+| Link community questions to the grower's published guide step and preserve the original label | ✅ |
+| Review the Bangla winter container tomato pilot in the staff editor | Reviewed · publication pending |
 | Run Grow Guides PostgreSQL tests in CI | ✅ |
 | Use one in-process notification publisher | ✅ |
 | Remove direct EntityManager reads from moderation and launch metrics | ✅ |

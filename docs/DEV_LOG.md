@@ -5,6 +5,29 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 
 ---
 
+## 2026-12-09 · Guide-step questions and winter tomato pilot
+
+**Done**
+
+- A community question can point to the exact published step the grower followed. The question keeps the old guide and step labels when an editor publishes an update. A withdrawn step links to the current guide while it is public.
+- Staff can add a credited image and suggested question text to each step. Older revisions continue looking up the same step IDs and saved completion rows.
+- Saved the [eight-phase Bangla pilot](grow-guides/tomato-winter-containers.json) as a staff draft on a populated local database. The editor showed all eight images, and an existing tomato checklist retained its original revision and checked step.
+
+**Decisions**
+
+- The question stores an optional reference to a public step. The API accepts a step ID and returns server-owned labels. Private plans and their progress stay in the plans API.
+- Hibernate adds two nullable fields through the app's current schema setup. The startup catalog still skips existing guides. The pilot is in the staff draft and the versioned review file.
+
+**Verification**
+
+- All 456 backend tests passed against the local PostgreSQL database. The guide integration tests cover the original revision after an edit and fallback after a withdrawal.
+
+**Known limitations**
+
+- The pilot was reviewed and is ready for publication. Its example fertilizer dose comes from the product's container label. Local availability of that product and a grower's review remain open.
+
+---
+
 ## 2026-12-08 · Grow Guide launch drafts
 
 - Wrote 92 additional Bangla guides with checklists and sources for [editorial review](GROW_GUIDES_REVIEW_92.md). The draft file stays outside the startup catalog.
@@ -201,6 +224,8 @@ The step-by-step plan and progress are in `docs/ROADMAP.md`; the reasoning is in
 - Service hooks are the next step. Live R2 checks remain pending; retries are manual and existing orphans are not swept.
 
 ## Where we are
+
+- The winter tomato pilot is ready for staff review. Its public starter revision remains available.
 
 - Lightsail/Nginx/HTTPS and live API health verified by Nayeem. Staging automation is prepared locally; see the
   2026-11-17 entry and docs/DEPLOY.md. Older Azure/Caddy host instructions are superseded.
