@@ -15,11 +15,13 @@
 
     <properties>
         <java.version>21</java.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
         <archunit.version>1.4.1</archunit.version>
     </properties>
 
     <modules>
         <module>agrotrends-common</module>
+        <module>agrotrends-identity</module>
         <module>agrotrends-api</module>
     </modules>
 </project>

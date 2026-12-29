@@ -1,7 +1,7 @@
 name: Foundation preview checks
 on:
   pull_request:
-    branches: ['feat/u0-**', development]
+    branches: ['feat/u0-**', 'feat/u1-**', development]
   workflow_dispatch:
 
 permissions:
