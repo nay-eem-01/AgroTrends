@@ -1,28 +1,20 @@
 package com.project.agriculturalblogapplication.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.agriculturalblogapplication.common.model.response.ApiError;
 import com.project.agriculturalblogapplication.common.model.response.ApiResponse;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {
-        "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration",
-        "management.endpoint.health.group.readiness.include=readinessState"
-})
-@AutoConfigureMockMvc
-class FoundationHttpTest {
+class FoundationHttpTest extends PostgresHttpTest {
 
     @Test
-    void exposesReadinessWithoutHealthDetails(@Autowired MockMvc mvc) throws Exception {
+    void exposesReadinessWithoutHealthDetails() throws Exception {
         mvc.perform(get("/actuator/health/readiness"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
@@ -30,13 +22,13 @@ class FoundationHttpTest {
     }
 
     @Test
-    void deniesOtherRoutes(@Autowired MockMvc mvc) throws Exception {
+    void deniesOtherRoutes() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isForbidden());
         mvc.perform(get("/api/user/me")).andExpect(status().isForbidden());
     }
 
     @Test
-    void preservesTheErrorEnvelope(@Autowired ObjectMapper mapper) throws Exception {
+    void preservesTheErrorEnvelope() throws Exception {
         var response = new ApiResponse<>("INTERNAL_SERVER_ERROR", "Something went wrong.",
                 new ApiError("example-error"), false);
 
@@ -44,5 +36,21 @@ class FoundationHttpTest {
                 {"status":"INTERNAL_SERVER_ERROR","message":"Something went wrong.",
                  "payload":{"errorId":"example-error"},"success":false}
                 """));
+    }
+
+    @Test
+    void requiresEmailAndBlocksSmsWhenThereIsNoSmsProvider() throws Exception {
+        submit("sign-up", Map.of("name", "Sam", "mobileNumber", "01712345678", "password", password()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("Email is required."));
+        submit("verify-phone", Map.of()).andExpect(status().isForbidden());
+        submit("resend-phone-code", Map.of()).andExpect(status().isForbidden());
+        submit("sign-in", Map.of()).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void missingMailConfigurationDoesNotCreateAnUnreachableAccount() throws Exception {
+        submit("sign-up", Map.of("name", "Sam", "email", "sam@example.org", "password", password()))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.success").value(false));
+        assertThat(database.queryForObject("select count(*) from identity_account", Integer.class)).isZero();
     }
 }
