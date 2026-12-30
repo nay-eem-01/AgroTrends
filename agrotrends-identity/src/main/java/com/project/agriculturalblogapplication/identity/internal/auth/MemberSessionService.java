@@ -3,11 +3,13 @@ package com.project.agriculturalblogapplication.identity.internal.auth;
 import com.project.agriculturalblogapplication.identity.api.ApplicationException;
 import com.project.agriculturalblogapplication.identity.api.ErrorCode;
 import com.project.agriculturalblogapplication.identity.api.MemberAuthentication;
+import com.project.agriculturalblogapplication.identity.api.VerificationSms;
 import com.project.agriculturalblogapplication.identity.internal.entities.Account;
 import com.project.agriculturalblogapplication.identity.internal.model.SignInRequest;
 import com.project.agriculturalblogapplication.identity.internal.model.UserResponse;
 import com.project.agriculturalblogapplication.identity.internal.repositories.AccountRepository;
 import com.project.agriculturalblogapplication.identity.internal.service.AttemptLimiter;
+import com.project.agriculturalblogapplication.identity.internal.service.PhoneNumbers;
 import com.project.agriculturalblogapplication.identity.internal.service.UserSessionService;
 import com.project.agriculturalblogapplication.identity.internal.service.UserSessionService.IssuedSession;
 import jakarta.annotation.PostConstruct;
@@ -35,6 +37,7 @@ public class MemberSessionService implements MemberAuthentication {
     private final AttemptLimiter limiter;
     private final PasswordEncoder passwords;
     private final AccessTokens tokens;
+    private final Optional<VerificationSms> sms;
     private String dummyHash;
 
     @PostConstruct
@@ -44,7 +47,10 @@ public class MemberSessionService implements MemberAuthentication {
 
     @Transactional
     public BrowserSession signIn(SignInRequest request, String ip, String lang) {
-        String identifier = request.getIdentifier().strip().toLowerCase(Locale.ROOT);
+        String supplied = request.getIdentifier().strip().toLowerCase(Locale.ROOT);
+        boolean email = supplied.contains("@");
+        String phone = email ? null : PhoneNumbers.normalise(supplied);
+        String identifier = phone != null ? phone : supplied;
         String identifierKey = "login:id:" + identifier;
         Runnable releaseIpAttempt = limiter.reserve("login:ip:" + ip, 20, LOGIN_WINDOW, lang);
         try {
@@ -54,18 +60,18 @@ public class MemberSessionService implements MemberAuthentication {
             throw ex;
         }
 
-        Account account = accounts.findByEmail(identifier).orElse(null);
+        Account account = findByIdentifier(identifier, email, phone).orElse(null);
         String candidate = request.getPassword();
         boolean validLength = candidate.getBytes(StandardCharsets.UTF_8).length <= 72;
         String passwordHash = account != null && account.getPasswordHash() != null
                 ? account.getPasswordHash() : dummyHash;
         boolean matches = passwords.matches(validLength ? candidate : "", passwordHash);
         if (!validLength || !matches || account == null || account.getPasswordHash() == null
-                || account.getEmailVerifiedAt() == null || !account.getRoles().contains(MEMBER_ROLE)) {
+                || !isVerifiedContact(account, email) || !account.getRoles().contains(MEMBER_ROLE)) {
             throw new ApplicationException(HttpStatus.UNAUTHORIZED, ErrorCode.ERROR_INVALID_CREDENTIALS, lang);
         }
 
-        BrowserSession result = browserSession(account, sessions.open(account.getId()));
+        BrowserSession result = openSession(account);
         limiter.reset(identifierKey);
         releaseIpAttempt.run();
         return result;
@@ -98,9 +104,24 @@ public class MemberSessionService implements MemberAuthentication {
                         .map(account -> new Member(account.getId(), access.sessionId(), account.getRoles())));
     }
 
+    private Optional<Account> findByIdentifier(String identifier, boolean email, String phone) {
+        if (email) {
+            return accounts.findByEmail(identifier);
+        }
+        return phone != null && sms.isPresent() ? accounts.findByMobileNumber(phone) : Optional.empty();
+    }
+
+    private boolean isVerifiedContact(Account account, boolean email) {
+        return email ? account.getEmailVerifiedAt() != null : account.getPhoneVerifiedAt() != null;
+    }
+
     private Optional<Account> findMember(long accountId) {
         return accounts.findById(accountId).filter(account -> account.getRoles().contains(MEMBER_ROLE)
                 && (account.getEmailVerifiedAt() != null || account.getPhoneVerifiedAt() != null));
+    }
+
+    BrowserSession openSession(Account account) {
+        return browserSession(account, sessions.open(account.getId()));
     }
 
     private BrowserSession browserSession(Account account, IssuedSession session) {

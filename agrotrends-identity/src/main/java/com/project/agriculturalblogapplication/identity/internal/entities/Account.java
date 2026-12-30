@@ -27,6 +27,7 @@ public class Account extends AuditModel<String> {
     private String email;
     private String mobileNumber;
     private String passwordHash;
+    private String googleSubject;
     private Instant emailVerifiedAt;
     private Instant phoneVerifiedAt;
     private String emailTokenHash;

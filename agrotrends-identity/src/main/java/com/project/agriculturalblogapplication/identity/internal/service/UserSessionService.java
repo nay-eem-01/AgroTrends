@@ -48,10 +48,17 @@ public class UserSessionService {
 
     @Transactional
     public void revoke(long accountId, long sessionId) {
-        sessions.findByIdAndAccountIdAndRevokedAtIsNull(sessionId, accountId).ifPresent(session -> {
-            session.setRefreshTokenHash(null);
-            session.setRevokedAt(Instant.now());
-        });
+        sessions.findByIdAndAccountIdAndRevokedAtIsNull(sessionId, accountId).ifPresent(this::revoke);
+    }
+
+    @Transactional
+    public void revokeAll(long accountId) {
+        sessions.findAllByAccountIdAndRevokedAtIsNullOrderById(accountId).forEach(this::revoke);
+    }
+
+    private void revoke(UserSession session) {
+        session.setRefreshTokenHash(null);
+        session.setRevokedAt(Instant.now());
     }
 
     @Transactional(readOnly = true)

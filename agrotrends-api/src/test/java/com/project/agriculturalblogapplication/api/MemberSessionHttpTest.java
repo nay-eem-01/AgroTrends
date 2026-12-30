@@ -2,6 +2,9 @@ package com.project.agriculturalblogapplication.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.project.agriculturalblogapplication.identity.api.VerificationMail;
+import com.project.agriculturalblogapplication.identity.api.VerificationSms;
+import com.project.agriculturalblogapplication.identity.internal.auth.GoogleIdTokenVerifier;
+import com.project.agriculturalblogapplication.identity.internal.auth.GoogleIdTokenVerifier.GoogleIdentity;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.Cookie;
@@ -33,6 +36,7 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -50,6 +54,12 @@ class MemberSessionHttpTest extends PostgresHttpTest {
 
     @MockitoBean
     VerificationMail mail;
+
+    @MockitoBean
+    VerificationSms sms;
+
+    @MockitoBean
+    GoogleIdTokenVerifier googleTokens;
 
     @Test
     void signsInRotatesTheCookieAndSignsOutOnlyTheCurrentSession() throws Exception {
@@ -199,6 +209,91 @@ class MemberSessionHttpTest extends PostgresHttpTest {
         mvc.perform(options("/api/auth/refresh-token").header("Origin", "https://other.example.org")
                         .header("Access-Control-Request-Method", "POST"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void signsInGoogleHostedMembersByStableSubject() throws Exception {
+        String email = UUID.randomUUID() + "@gmail.com";
+        String subject = UUID.randomUUID().toString();
+        var signIn = google(new GoogleIdentity(subject, email, true, "Mina"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.payload.user.email").value(email))
+                .andExpect(jsonPath("$.payload.user.emailVerified").value(true))
+                .andExpect(jsonPath("$.payload.user.hasPassword").value(false)).andReturn().getResponse();
+        long id = mapper.readTree(signIn.getContentAsByteArray()).at("/payload/user/id").asLong();
+        me(access(signIn)).andExpect(status().isOk()).andExpect(jsonPath("$.payload.id").value(id));
+        google(new GoogleIdentity(subject, "another@gmail.com", true, "Mina"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.payload.user.id").value(id))
+                .andExpect(jsonPath("$.payload.user.email").value(email));
+        google(new GoogleIdentity(UUID.randomUUID().toString(), email, true, "Mina"), null)
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void requiresMatchingVerifiedAgroTrendsSessionToLinkThirdPartyEmail() throws Exception {
+        var owner = register(true);
+        var another = register(true);
+        var google = new GoogleIdentity(UUID.randomUUID().toString(), owner.email(), false, "Asha");
+        var otherAccess = access(signedIn(another));
+        google(google, null).andExpect(status().isForbidden()).andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+        google(google, otherAccess).andExpect(status().isUnauthorized());
+        google(new GoogleIdentity(UUID.randomUUID().toString(), "new@example.org", false, "Asha"), null)
+                .andExpect(status().isForbidden());
+
+        var ownerAccess = access(signedIn(owner));
+        google(google, ownerAccess).andExpect(status().isOk())
+                .andExpect(jsonPath("$.payload.user.hasPassword").value(true))
+                .andExpect(jsonPath("$.payload.user.email").value(owner.email()));
+        google(google, null).andExpect(status().isOk());
+        me(ownerAccess).andExpect(status().isOk());
+    }
+
+    @Test
+    void phoneSignInRequiresVerifiedNumberAndGoogleClaimClearsPriorCredentials() throws Exception {
+        String phone = "+8801712345400";
+        var account = new Credentials(UUID.randomUUID() + "@gmail.com", password());
+        submit("sign-up", Map.of("email", account.email(), "name", "Member", "password", account.password(),
+                "mobileNumber", phone)).andExpect(status().isOk());
+
+        var phoneCredentials = new Credentials("01712 345400", account.password());
+        signIn(phoneCredentials, csrf()).andExpect(status().isUnauthorized());
+        var smsCode = ArgumentCaptor.forClass(String.class);
+        verify(sms).sendCode(eq(phone), smsCode.capture());
+        submit("verify-phone", Map.of("mobileNumber", phone, "code", smsCode.getValue())).andExpect(status().isOk());
+        var phoneSession = signIn(phoneCredentials, csrf()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.payload.user.phoneVerified").value(true)).andReturn().getResponse();
+        var phoneAccess = access(phoneSession);
+        me(phoneAccess).andExpect(status().isOk());
+
+        google(new GoogleIdentity(UUID.randomUUID().toString(), account.email(), true, "Mina"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.payload.user.hasPassword").value(false))
+                .andExpect(jsonPath("$.payload.user.phoneVerified").value(false))
+                .andExpect(jsonPath("$.payload.user.mobileNumber").isEmpty());
+        me(phoneAccess).andExpect(status().isUnauthorized());
+        refresh(phoneSession.getCookie(REFRESH_COOKIE), csrf()).andExpect(status().isUnauthorized());
+        signIn(phoneCredentials, csrf()).andExpect(status().isUnauthorized());
+        signIn(account, csrf()).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void googleRequiresCsrfAndUsesTheRegularRefreshEndpoint() throws Exception {
+        mvc.perform(post("/api/auth/google").contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden());
+        var google = new GoogleIdentity(UUID.randomUUID().toString(), UUID.randomUUID() + "@gmail.com", true, "Mina");
+        var session = google(google, null).andExpect(status().isOk()).andReturn().getResponse();
+        var rotated = refresh(session.getCookie(REFRESH_COOKIE), csrf()).andExpect(status().isOk())
+                .andReturn().getResponse();
+        me(access(rotated)).andExpect(status().isOk()).andExpect(jsonPath("$.payload.email").value(google.email()));
+    }
+
+    private ResultActions google(GoogleIdentity identity, String accessToken) throws Exception {
+        String exampleToken = UUID.randomUUID().toString();
+        when(googleTokens.verify(exampleToken, "en")).thenReturn(identity);
+        var request = withCsrf(post("/api/auth/google"), csrf()).contentType("application/json")
+                .content(mapper.writeValueAsBytes(Map.of("idToken", exampleToken)));
+        if (accessToken != null) {
+            request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        }
+        return mvc.perform(request);
     }
 
     private MockHttpServletResponse refreshAfter(CountDownLatch start, Cookie cookie, Csrf proof) throws Exception {

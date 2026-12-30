@@ -99,7 +99,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(requests -> {
                     requests.requestMatchers(HttpMethod.GET, "/actuator/health/readiness", "/api/auth/csrf").permitAll();
                     requests.requestMatchers(HttpMethod.POST, registration).permitAll();
-                    requests.requestMatchers(HttpMethod.POST, "/api/auth/sign-in", "/api/auth/refresh-token").permitAll();
+                    requests.requestMatchers(HttpMethod.POST, "/api/auth/sign-in", "/api/auth/refresh-token", "/api/auth/google").permitAll();
                     requests.requestMatchers(memberRoutes).authenticated();
                     if (sms.isPresent()) {
                         requests.requestMatchers(HttpMethod.POST, phone).permitAll();
