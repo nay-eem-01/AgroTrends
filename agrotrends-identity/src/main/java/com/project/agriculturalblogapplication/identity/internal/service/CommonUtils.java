@@ -3,6 +3,12 @@ package com.project.agriculturalblogapplication.identity.internal.service;
 import com.project.agriculturalblogapplication.identity.api.ApplicationException;
 import com.project.agriculturalblogapplication.identity.api.ErrorCode;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -54,5 +60,20 @@ final class CommonUtils {
         }
 
         return null;
+    }
+
+    static String newToken(SecureRandom random) {
+        byte[] raw = new byte[32];
+        random.nextBytes(raw);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+    }
+
+    static String hashToken(String value) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
