@@ -45,4 +45,27 @@ class AttemptLimiterTest {
         limiter.reset("a");
         assertFalse(limiter.isBlocked("a"));
     }
+
+    @Test
+    void releasingASuccessfulAttemptFreesItsSlot() {
+        Runnable release = limiter.reserve("login:ip", 2, window, "en");
+        limiter.record("login:ip", 2, window);
+        assertTrue(limiter.isBlocked("login:ip"));
+
+        release.run();
+        assertFalse(limiter.isBlocked("login:ip"));
+        limiter.record("login:ip", 2, window);
+        assertTrue(limiter.isBlocked("login:ip"));
+    }
+
+    @Test
+    void releasingAnOldAttemptLeavesTheNewWindowIntact() {
+        Runnable release = limiter.reserve("login:ip", 1, window, "en");
+        now.addAndGet(window.toMillis() + 1);
+        limiter.record("login:ip", 1, window);
+
+        release.run();
+
+        assertTrue(limiter.isBlocked("login:ip"));
+    }
 }

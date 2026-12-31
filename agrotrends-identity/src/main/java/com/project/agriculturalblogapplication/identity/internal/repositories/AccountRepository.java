@@ -17,6 +17,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     Optional<Account> findByEmail(String email);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Account> findByGoogleSubject(String googleSubject);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Account> findByEmailTokenHash(String emailTokenHash);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

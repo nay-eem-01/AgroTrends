@@ -28,12 +28,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @DirtiesContext
 abstract class PostgresHttpTest {
 
+    private static final String TEST_JWT_SECRET = UUID.randomUUID().toString() + UUID.randomUUID();
+
     @Container
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
             DockerImageName.parse("pgvector/pgvector:pg17").asCompatibleSubstituteFor("postgres"));
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry properties) {
+        properties.add("app.jwt.secret", () -> TEST_JWT_SECRET);
         properties.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         properties.add("spring.datasource.username", POSTGRES::getUsername);
         properties.add("spring.datasource.password", POSTGRES::getPassword);
@@ -49,7 +52,7 @@ abstract class PostgresHttpTest {
     ObjectMapper mapper;
 
     private static final AtomicInteger NEXT_CLIENT = new AtomicInteger();
-    private final String client = "192.0.2." + NEXT_CLIENT.incrementAndGet();
+    final String client = "192.0.2." + NEXT_CLIENT.incrementAndGet();
 
     ResultActions submit(String path, Map<String, String> fields) throws Exception {
         return mvc.perform(post("/api/auth/" + path).contentType("application/json")

@@ -32,11 +32,26 @@ public class AttemptLimiter {
         this.clock = clock;
     }
 
-    synchronized void check(String key, int max, Duration window, String lang) {
+    public synchronized void check(String key, int max, Duration window, String lang) {
         if (isBlocked(key)) {
             throw new ApplicationException(HttpStatus.TOO_MANY_REQUESTS, ErrorCode.ERROR_TOO_MANY_ATTEMPTS, lang);
         }
         record(key, max, window);
+    }
+
+    public synchronized Runnable reserve(String key, int max, Duration window, String lang) {
+        check(key, max, window, lang);
+        Entry entry = entries.get(key);
+        synchronized (entry) {
+            long reservedWindow = entry.windowStart;
+            return () -> {
+                synchronized (entry) {
+                    if (entry.windowStart == reservedWindow) {
+                        entry.count--;
+                    }
+                }
+            };
+        }
     }
 
     public boolean isBlocked(String key) {

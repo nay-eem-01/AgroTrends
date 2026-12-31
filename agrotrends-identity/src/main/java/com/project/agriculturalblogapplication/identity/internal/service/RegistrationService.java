@@ -17,7 +17,6 @@ import org.springframework.util.StringUtils;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
@@ -67,7 +66,6 @@ public class RegistrationService {
             throw ex;
         }
         verification.issueInitial(account, lang);
-        return new UserResponse(account.getId(), account.getName(), email, phone, Set.copyOf(account.getRoles()),
-                false, account.getCreationDate(), account.getId(), true, false, false);
+        return UserResponse.from(account);
     }
 }

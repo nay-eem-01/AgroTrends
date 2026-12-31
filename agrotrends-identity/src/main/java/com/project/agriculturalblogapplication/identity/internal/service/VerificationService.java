@@ -16,12 +16,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -72,17 +69,15 @@ public class VerificationService {
 
     private void issueEmail(Account account, String lang) {
         VerificationMail sender = requireMail(lang);
-        byte[] raw = new byte[32];
-        random.nextBytes(raw);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-        account.setEmailTokenHash(hash(token));
+        String token = CommonUtils.newToken(random);
+        account.setEmailTokenHash(CommonUtils.hashToken(token));
         account.setEmailExpiresAt(Instant.now().plus(Duration.ofHours(24)));
         events.publishEvent(new Delivery(() -> sender.sendEmailVerification(account.getEmail(), token)));
     }
 
     private void issuePhone(Account account) {
         String code = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
-        account.setPhoneCodeHash(hash(account.getId() + ":" + code));
+        account.setPhoneCodeHash(CommonUtils.hashToken(account.getId() + ":" + code));
         account.setPhoneExpiresAt(Instant.now().plus(Duration.ofMinutes(10)));
         account.setFailedAttempts(0);
         events.publishEvent(new Delivery(() -> sms.orElseThrow().sendCode(account.getMobileNumber(), code)));
@@ -101,7 +96,7 @@ public class VerificationService {
 
     @Transactional
     public void verifyEmail(String token, String lang) {
-        Account account = accounts.findByEmailTokenHash(hash(token))
+        Account account = accounts.findByEmailTokenHash(CommonUtils.hashToken(token))
                 .filter(member -> member.getEmailExpiresAt().isAfter(Instant.now()))
                 .orElseThrow(() -> new ApplicationException(BAD_REQUEST, ErrorCode.ERROR_INVALID_OR_EXPIRED_LINK, lang));
         account.setEmailVerifiedAt(Instant.now());
@@ -122,7 +117,7 @@ public class VerificationService {
             throw invalidCode(lang);
         }
         if (!MessageDigest.isEqual(account.getPhoneCodeHash().getBytes(StandardCharsets.UTF_8),
-                hash(account.getId() + ":" + code).getBytes(StandardCharsets.UTF_8))) {
+                CommonUtils.hashToken(account.getId() + ":" + code).getBytes(StandardCharsets.UTF_8))) {
             account.setFailedAttempts(account.getFailedAttempts() + 1);
             if (account.getFailedAttempts() >= 5) {
                 revokeCode(account);
@@ -145,14 +140,5 @@ public class VerificationService {
     private void limitRequests(String channel, String contact, String ip, String lang) {
         limiter.check(channel + ":ip:" + ip, 10, Duration.ofHours(1), lang);
         limiter.check(channel + ":contact:" + contact, 3, Duration.ofHours(1), lang);
-    }
-
-    private static String hash(String value) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

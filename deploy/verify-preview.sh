@@ -63,13 +63,15 @@ wait_for docker exec "$database" pg_isready -q -h 127.0.0.1 -U preview -d previe
 [[ $(query_preview_database "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'") == 0 ]]
 
 export AGROTRENDS_PREVIEW_DB_PASSWORD="$POSTGRES_PASSWORD"
+export JWT_SECRET
+JWT_SECRET=$(openssl rand -hex 32)
 docker create --name "$api" --network "$preview" --publish 127.0.0.1::8080 \
     --read-only --tmpfs /tmp \
     --env AGROTRENDS_PREVIEW_DB_URL=jdbc:postgresql://postgres:5432/preview \
-    --env AGROTRENDS_PREVIEW_DB_USER=preview --env AGROTRENDS_PREVIEW_DB_PASSWORD \
+    --env AGROTRENDS_PREVIEW_DB_USER=preview --env AGROTRENDS_PREVIEW_DB_PASSWORD --env JWT_SECRET \
     "$image" >/dev/null
 api_created=1
-unset POSTGRES_PASSWORD AGROTRENDS_PREVIEW_DB_PASSWORD
+unset POSTGRES_PASSWORD AGROTRENDS_PREVIEW_DB_PASSWORD JWT_SECRET
 
 verify_preview_http() {
     local address
@@ -78,7 +80,7 @@ verify_preview_http() {
     curl --fail --silent --show-error --max-time 2 "http://$address/actuator/health/readiness" |
         python3 -c 'import json, sys; sys.exit(json.load(sys.stdin) != {"status": "UP"})'
     [[ $(curl --silent --show-error --max-time 2 --output /dev/null --write-out '%{http_code}' "http://$address/actuator/health") == 403 ]]
-    [[ $(curl --silent --show-error --max-time 2 --output /dev/null --write-out '%{http_code}' "http://$address/api/user/me") == 403 ]]
+    [[ $(curl --silent --show-error --max-time 2 --output /dev/null --write-out '%{http_code}' "http://$address/api/user/me") == 401 ]]
 }
 
 verify_migration_history() {
