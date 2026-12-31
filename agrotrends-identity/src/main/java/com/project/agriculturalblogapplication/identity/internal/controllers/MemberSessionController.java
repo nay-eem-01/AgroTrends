@@ -2,9 +2,12 @@ package com.project.agriculturalblogapplication.identity.internal.controllers;
 
 import com.project.agriculturalblogapplication.common.model.response.ApiResponse;
 import com.project.agriculturalblogapplication.identity.api.MemberAuthentication.Member;
+import com.project.agriculturalblogapplication.identity.internal.auth.GoogleIdTokenVerifier;
+import com.project.agriculturalblogapplication.identity.internal.auth.GoogleSignInService;
 import com.project.agriculturalblogapplication.identity.internal.auth.MemberSessionService;
 import com.project.agriculturalblogapplication.identity.internal.auth.MemberSessionService.BrowserSession;
 import com.project.agriculturalblogapplication.identity.internal.auth.MemberSessionService.WebTokenResponse;
+import com.project.agriculturalblogapplication.identity.internal.model.GoogleSignInRequest;
 import com.project.agriculturalblogapplication.identity.internal.model.SignInRequest;
 import com.project.agriculturalblogapplication.identity.internal.model.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,6 +44,8 @@ class MemberSessionController {
 
     private final MemberSessionService authentication;
     private final CsrfTokenRepository csrfTokens;
+    private final GoogleIdTokenVerifier googleTokens;
+    private final GoogleSignInService googleSignIn;
 
     @Operation(summary = "Get the CSRF token for the next authentication request")
     @GetMapping("/api/auth/csrf")
@@ -54,8 +59,17 @@ class MemberSessionController {
                                          @RequestParam(defaultValue = "en") String lang,
                                          HttpServletRequest http, HttpServletResponse response) {
         BrowserSession session = authentication.signIn(request, http.getRemoteAddr(), lang);
-        csrfTokens.saveToken(null, http, response);
-        return issueCookie(session, "Sign-in successful.", response);
+        return signedIn(session, http, response);
+    }
+
+    @Operation(summary = "Sign in or link an existing verified account with Google")
+    @PostMapping(value = "/api/auth/google", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ApiResponse<WebTokenResponse> google(@Valid @RequestBody GoogleSignInRequest request,
+                                         @AuthenticationPrincipal Member member,
+                                         @RequestParam(defaultValue = "en") String lang,
+                                         HttpServletRequest http, HttpServletResponse response) {
+        var google = googleTokens.verify(request.getIdToken(), lang);
+        return signedIn(googleSignIn.signIn(google, member, lang), http, response);
     }
 
     @Operation(summary = "Rotate the refresh cookie and issue a new access token")
@@ -79,6 +93,12 @@ class MemberSessionController {
     @GetMapping("/api/user/me")
     ApiResponse<UserResponse> me(@AuthenticationPrincipal Member member, @RequestParam(defaultValue = "en") String lang) {
         return ok("User loaded successfully.", authentication.currentUser(member, lang));
+    }
+
+    private ApiResponse<WebTokenResponse> signedIn(BrowserSession session, HttpServletRequest request,
+                                                 HttpServletResponse response) {
+        csrfTokens.saveToken(null, request, response);
+        return issueCookie(session, "Sign-in successful.", response);
     }
 
     private ApiResponse<WebTokenResponse> issueCookie(BrowserSession session, String message, HttpServletResponse response) {
