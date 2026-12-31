@@ -24,7 +24,7 @@ class FoundationHttpTest extends PostgresHttpTest {
     @Test
     void deniesOtherRoutes() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isForbidden());
-        mvc.perform(get("/api/user/me")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/user/me")).andExpect(status().isUnauthorized());
     }
 
     @Test

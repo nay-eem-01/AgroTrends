@@ -7,6 +7,9 @@ public final class ErrorCode {
     public static final String ERROR_INVALID_EMAIL = "Invalid email.";
     public static final String ERROR_PASSWORD_IS_REQUIRED = "Password is required.";
     public static final String ERROR_MOBILE_NUMBER_ALREADY_EXISTS = "User already exists with this mobile number. Please try with different mobile number.";
+    public static final String ERROR_INVALID_CREDENTIALS = "Invalid e-mail, phone number or password.";
+    public static final String ERROR_AUTHENTICATION_REQUIRED = "Please sign in.";
+    public static final String ERROR_ACCESS_DENIED = "You don't have permission.";
     public static final String ERROR_INVALID_TOKEN = "Invalid token.";
     public static final String ERROR_TOKEN_IS_REQUIRED = "Token is required.";
     public static final String ERROR_FIRST_NAME_IS_REQUIRED = "First name is required";
